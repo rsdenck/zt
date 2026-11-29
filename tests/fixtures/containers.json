@@ -1,0 +1,211 @@
+[
+  {
+    "Id": "bc16548e58a3e68bb88673ac92b24f9716976223d34aab1fbbd641ce015ce840",
+    "Names": [
+      "zbx-etcd-01"
+    ],
+    "Image": "quay.io/coreos/etcd:v3.5.16",
+    "ImageID": "8523cb381f23c97b8a6a307f65282b212dd40a3b785442fa91621b983f1be079",
+    "State": "running",
+    "Pod": "",
+    "PodName": "",
+    "Restarts": 0,
+    "Created": "2026-11-28T21:32:10.978307479-03:00",
+    "StartedAt": 1795912331,
+    "Exited": false,
+    "ExitCode": 0,
+    "IsInfra": false,
+    "Ports": null,
+    "ExposedPorts": {
+      "2379": [
+        "tcp"
+      ],
+      "2380": [
+        "tcp"
+      ]
+    },
+    "Mounts": [
+      "/data.etcd"
+    ],
+    "Networks": [
+      "zbxnet"
+    ]
+  },
+  {
+    "Id": "71ddee0667da2101d76cb8897b885abc75cc82450a91c0ba9a0d750e75b76c3a",
+    "Names": [
+      "zbx-pgsql-01"
+    ],
+    "Image": "docker.io/ongres/patroni:latest",
+    "ImageID": "28066a9b3c2e859713ed5a99ad5298174c945fce7af8ed136fec210b1a2a5106",
+    "State": "running",
+    "Pod": "",
+    "PodName": "",
+    "Restarts": 0,
+    "Created": "2026-11-28T21:32:42.62930081-03:00",
+    "StartedAt": 1795912363,
+    "Exited": false,
+    "ExitCode": 0,
+    "IsInfra": false,
+    "Ports": null,
+    "ExposedPorts": null,
+    "Mounts": [
+      "/etc/patroni/post-bootstrap.sh",
+      "/var/lib/postgresql/data",
+      "/etc/patroni/patroni.yml"
+    ],
+    "Networks": [
+      "zbxnet"
+    ]
+  },
+  {
+    "Id": "5cc54b8f803f322f9e395c76f4d5835b12e19996bdb36414aa9ac24a80552e37",
+    "Names": [
+      "zbx-clickhouse"
+    ],
+    "Image": "docker.io/clickhouse/clickhouse-server:26.8-alpine",
+    "ImageID": "6bc4744b70c18d6676c88d2945f1883bfb08f30a9d63f2c97630e5e5611d7a46",
+    "State": "running",
+    "Pod": "",
+    "PodName": "",
+    "Restarts": 0,
+    "Created": "2026-11-28T21:33:16.470329738-03:00",
+    "StartedAt": 1795912397,
+    "Exited": false,
+    "ExitCode": 0,
+    "IsInfra": false,
+    "Ports": null,
+    "ExposedPorts": {
+      "8123": [
+        "tcp"
+      ],
+      "9000": [
+        "tcp"
+      ],
+      "9009": [
+        "tcp"
+      ]
+    },
+    "Mounts": [
+      "/var/lib/clickhouse",
+      "/var/log/clickhouse-server"
+    ],
+    "Networks": [
+      "zbxnet"
+    ]
+  },
+  {
+    "Id": "bb234615aa242d37eb15338e1fb17b5ac9d7e366bdd4b227417e24523c119151",
+    "Names": [
+      "zbx-pgsql-02"
+    ],
+    "Image": "docker.io/ongres/patroni:latest",
+    "ImageID": "28066a9b3c2e859713ed5a99ad5298174c945fce7af8ed136fec210b1a2a5106",
+    "State": "running",
+    "Pod": "",
+    "PodName": "",
+    "Restarts": 0,
+    "Created": "2026-11-28T21:34:25.49728802-03:00",
+    "StartedAt": 1795912466,
+    "Exited": false,
+    "ExitCode": 0,
+    "IsInfra": false,
+    "Ports": null,
+    "ExposedPorts": null,
+    "Mounts": [
+      "/etc/patroni/patroni.yml",
+      "/etc/patroni/post-bootstrap.sh",
+      "/var/lib/postgresql/data"
+    ],
+    "Networks": [
+      "zbxnet"
+    ]
+  },
+  {
+    "Id": "72e09347ffa37346c7c7c25a8876f8fa41f1e4999d9c5cef4b4d5bf60072a5d7",
+    "Names": [
+      "zbx-pgsql-03"
+    ],
+    "Image": "docker.io/ongres/patroni:latest",
+    "ImageID": "28066a9b3c2e859713ed5a99ad5298174c945fce7af8ed136fec210b1a2a5106",
+    "State": "running",
+    "Pod": "",
+    "PodName": "",
+    "Restarts": 0,
+    "Created": "2026-11-28T21:35:18.126723349-03:00",
+    "StartedAt": 1795912519,
+    "Exited": false,
+    "ExitCode": 0,
+    "IsInfra": false,
+    "Ports": null,
+    "ExposedPorts": null,
+    "Mounts": [
+      "/etc/patroni/patroni.yml",
+      "/etc/patroni/post-bootstrap.sh",
+      "/var/lib/postgresql/data"
+    ],
+    "Networks": [
+      "zbxnet"
+    ]
+  },
+  {
+    "Id": "08167f14fecdb31d0fedc51aa06c79df3b6674f35a5fc117487c62c0b615e897",
+    "Names": [
+      "39aee7df84e1-infra"
+    ],
+    "Image": "",
+    "ImageID": "",
+    "State": "running",
+    "Pod": "39aee7df84e1f5873b57c434aab406862c550c228f10c7cf6610ad68b6621118",
+    "PodName": "zt-validate-pod",
+    "Restarts": 0,
+    "Created": "2026-11-29T00:29:32.091031333-03:00",
+    "StartedAt": 1795922978,
+    "Exited": false,
+    "ExitCode": 0,
+    "IsInfra": true,
+    "Ports": [
+      {
+        "host_ip": "",
+        "container_port": 80,
+        "host_port": 18899,
+        "range": 1,
+        "protocol": "tcp"
+      }
+    ],
+    "ExposedPorts": null,
+    "Mounts": [],
+    "Networks": [
+      "podman"
+    ]
+  },
+  {
+    "Id": "ab9247856448413d50eb67abf9fb8321ee9f1a79135b6ba89c4e1a5272657d25",
+    "Names": [
+      "zt-validate-ct"
+    ],
+    "Image": "docker.io/library/alpine:latest",
+    "ImageID": "3ea06e4cb95e726ea6c6cc4377570ac4c4050d78710004cbd631ca809daf7e8e",
+    "State": "running",
+    "Pod": "39aee7df84e1f5873b57c434aab406862c550c228f10c7cf6610ad68b6621118",
+    "PodName": "zt-validate-pod",
+    "Restarts": 0,
+    "Created": "2026-11-29T00:29:33.647056939-03:00",
+    "StartedAt": 1795922980,
+    "Exited": false,
+    "ExitCode": 0,
+    "IsInfra": false,
+    "Ports": [
+      {
+        "host_ip": "",
+        "container_port": 80,
+        "host_port": 18899,
+        "range": 1,
+        "protocol": "tcp"
+      }
+    ],
+    "ExposedPorts": null,
+    "Mounts": [],
+    "Networks": []
+  }
+]

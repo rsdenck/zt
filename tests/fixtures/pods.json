@@ -1,0 +1,29 @@
+[
+  {
+    "Cgroup": "machine.slice",
+    "Containers": [
+      {
+        "Id": "08167f14fecdb31d0fedc51aa06c79df3b6674f35a5fc117487c62c0b615e897",
+        "Names": "39aee7df84e1-infra",
+        "Status": "running",
+        "RestartCount": 0
+      },
+      {
+        "Id": "ab9247856448413d50eb67abf9fb8321ee9f1a79135b6ba89c4e1a5272657d25",
+        "Names": "zt-validate-ct",
+        "Status": "running",
+        "RestartCount": 0
+      }
+    ],
+    "Created": "2026-11-29T00:29:31.730329396-03:00",
+    "Id": "39aee7df84e1f5873b57c434aab406862c550c228f10c7cf6610ad68b6621118",
+    "InfraId": "08167f14fecdb31d0fedc51aa06c79df3b6674f35a5fc117487c62c0b615e897",
+    "Name": "zt-validate-pod",
+    "Namespace": "",
+    "Networks": [
+      "podman"
+    ],
+    "Status": "Running",
+    "Labels": {}
+  }
+]

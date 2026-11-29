@@ -1,0 +1,23 @@
+[Unit]
+Description=Podman REST API for ZT zt-ct-podman
+Documentation=https://docs.podman.io/en/latest/_static/api.html
+After=network.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/podman system service --time=0 tcp:127.0.0.1:8088
+Restart=always
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target
+
+# Instalação:
+#   install -m 0644 podman-api.service /etc/systemd/system/zt-podman-api.service
+#   systemctl daemon-reload
+#   systemctl enable --now zt-podman-api
+#   curl -fsS http://127.0.0.1:8088/v6.0.0/libpod/_ping
+#
+# Ajuste a porta no host Zabbix em {$ZT_CT_PODMAN.PORT}.

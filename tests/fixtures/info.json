@@ -1,0 +1,56 @@
+{
+  "version": {
+    "APIVersion": "5.8.2",
+    "Version": "5.8.2",
+    "GoVersion": "go1.27.3 (Red Hat 1.27.3-1.el9_9)",
+    "GitCommit": "",
+    "BuiltTime": "Mon Nov 23 12:27:42 2026",
+    "Built": 1795447662,
+    "OsArch": "linux/amd64",
+    "Os": "linux"
+  },
+  "host": {
+    "arch": "amd64",
+    "cpus": 4,
+    "cpuUtilization": {
+      "userPercent": 2.97,
+      "systemPercent": 1.22,
+      "idlePercent": 95.81
+    },
+    "memTotal": 8058413056,
+    "memFree": 2067337216,
+    "swapTotal": 8313106432,
+    "swapFree": 8313106432
+  },
+  "store": {
+    "configFile": "/etc/containers/storage.conf",
+    "containerStore": {
+      "number": 7,
+      "paused": 0,
+      "running": 7,
+      "stopped": 0
+    },
+    "graphDriverName": "overlay",
+    "graphOptions": {
+      "overlay.mountopt": "nodev,metacopy=on"
+    },
+    "graphRoot": "/var/lib/containers/storage",
+    "graphRootAllocated": 58556678144,
+    "graphRootUsed": 20874895360,
+    "graphStatus": {
+      "Backing Filesystem": "xfs",
+      "Native Overlay Diff": "false",
+      "Supports d_type": "true",
+      "Supports shifting": "false",
+      "Supports volatile": "true",
+      "Using metacopy": "true"
+    },
+    "imageCopyTmpDir": "/var/tmp",
+    "imageStore": {
+      "number": 19
+    },
+    "runRoot": "/run/containers/storage",
+    "volumePath": "/var/lib/containers/storage/volumes",
+    "transientStore": false
+  }
+}

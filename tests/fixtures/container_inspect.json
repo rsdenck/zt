@@ -1,0 +1,64 @@
+{
+  "Id": "ab9247856448413d50eb67abf9fb8321ee9f1a79135b6ba89c4e1a5272657d25",
+  "Name": "zt-validate-ct",
+  "Created": "2026-11-29T00:29:33.647056939-03:00",
+  "Config": {
+    "Image": "docker.io/library/alpine:latest"
+  },
+  "State": {
+    "Status": "running",
+    "Health": {
+      "Status": "healthy",
+      "FailingStreak": 0,
+      "Log": [
+        {
+          "Start": "2026-11-29T00:35:40.011373985-03:00",
+          "End": "2026-11-29T00:35:40.029770329-03:00",
+          "ExitCode": 0,
+          "Output": ""
+        },
+        {
+          "Start": "2026-11-29T00:35:45.157359816-03:00",
+          "End": "2026-11-29T00:35:45.203762502-03:00",
+          "ExitCode": 0,
+          "Output": ""
+        },
+        {
+          "Start": "2026-11-29T00:35:50.754480126-03:00",
+          "End": "2026-11-29T00:35:50.795808021-03:00",
+          "ExitCode": 0,
+          "Output": ""
+        },
+        {
+          "Start": "2026-11-29T00:35:56.749120025-03:00",
+          "End": "2026-11-29T00:35:56.767591908-03:00",
+          "ExitCode": 0,
+          "Output": ""
+        },
+        {
+          "Start": "2026-11-29T00:36:02.763506048-03:00",
+          "End": "2026-11-29T00:36:02.784759979-03:00",
+          "ExitCode": 0,
+          "Output": ""
+        }
+      ]
+    }
+  },
+  "HostConfig": {
+    "Runtime": "oci",
+    "RestartPolicy": {
+      "Name": "no"
+    }
+  },
+  "NetworkSettings": {
+    "Ports": {
+      "80/tcp": [
+        {
+          "HostIp": "0.0.0.0",
+          "HostPort": "18899"
+        }
+      ]
+    }
+  },
+  "Mounts": []
+}

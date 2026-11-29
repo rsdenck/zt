@@ -1,0 +1,2557 @@
+zabbix_export:
+  version: '8.0'
+  template_groups:
+  - uuid: 2eaa959fdcc54c228a0a95acfc44d8db
+    name: ZT/Containers
+  templates:
+  - uuid: 9d3417d669a34bdaa91116856a9df1ed
+    template: zt-ct-podman
+    name: Podman containers and pods by Zabbix Agent 2 (active)
+    description: Observabilidade de containers e pods Podman via API REST nativa e Zabbix Agent/Agent
+      2. Gerado por tools/generate_zt_ct_podman.py; nao editar UUIDs manualmente.
+    groups:
+    - name: ZT/Containers
+    items:
+    - uuid: 899751ee18f34d06a417575d3effb020
+      name: Get data [Info]
+      type: ZABBIX_ACTIVE
+      key: web.page.get[http://{$ZT_CT_PODMAN.HOST}:{$ZT_CT_PODMAN.PORT}/v6.0.0/libpod/info]
+      history: '0'
+      value_type: JSON
+      description: 'Raw data from Podman API: http://{$ZT_CT_PODMAN.HOST}:{$ZT_CT_PODMAN.PORT}/v6.0.0/libpod/info.'
+      preprocessing:
+      - type: CHECK_NOT_SUPPORTED
+        parameters:
+        - '-1'
+        error_handler: CUSTOM_VALUE
+        error_handler_params: '{"error":"Podman API unreachable","data":null}'
+      - type: REGEX
+        parameters:
+        - ^([\s\S]*?)\r?\n\r?\n([\s\S]*)$
+        - \2
+        error_handler: CUSTOM_VALUE
+        error_handler_params: '{"error":"Podman API unreachable","data":null}'
+      - type: JAVASCRIPT
+        parameters:
+        - |
+          function g(o, p, d) {
+            var parts = p.split('.'), x = o;
+            for (var i = 0; i < parts.length; i++) {
+              if (x === null || typeof x !== 'object' || typeof x[parts[i]] === 'undefined') {
+                return d;
+              }
+              x = x[parts[i]];
+            }
+            return x;
+          }
+          function arr(v) {
+            if (v === null || typeof v === 'undefined') { return []; }
+            return v;
+          }
+          function join(v) {
+            var a = arr(v), out = [];
+            for (var i = 0; i < a.length; i++) { out.push(String(a[i])); }
+            return out.join(',');
+          }
+
+          var output = {data: {info: {}}, error: ''};
+          try {
+            var info = JSON.parse(value);
+            if (info && info.error) { output.error = String(info.error); return JSON.stringify(output); }
+            info.memUse = Number(g(info, 'host.memTotal', 0)) - Number(g(info, 'host.memFree', 0));
+            info.swapUse = Number(g(info, 'host.swapTotal', 0)) - Number(g(info, 'host.swapFree', 0));
+            output.data.info = info;
+          }
+          catch (error) {
+            output.error = String(error);
+            Zabbix.log(3, '[ zt-ct-podman ] info: ' + output.error);
+          }
+          return JSON.stringify(output);
+      tags:
+      - tag: component
+        value: raw
+    - uuid: 6496c257ae3745b189211984afa732e6
+      name: Get data [Containers]
+      type: ZABBIX_ACTIVE
+      key: web.page.get[http://{$ZT_CT_PODMAN.HOST}:{$ZT_CT_PODMAN.PORT}/v6.0.0/libpod/containers/json?all=true]
+      history: '0'
+      value_type: JSON
+      description: 'Raw data from Podman API: http://{$ZT_CT_PODMAN.HOST}:{$ZT_CT_PODMAN.PORT}/v6.0.0/libpod/containers/json?all=true.'
+      preprocessing:
+      - type: CHECK_NOT_SUPPORTED
+        parameters:
+        - '-1'
+        error_handler: CUSTOM_VALUE
+        error_handler_params: '{"error":"Podman API unreachable","data":null}'
+      - type: REGEX
+        parameters:
+        - ^([\s\S]*?)\r?\n\r?\n([\s\S]*)$
+        - \2
+        error_handler: CUSTOM_VALUE
+        error_handler_params: '{"error":"Podman API unreachable","data":null}'
+      - type: JAVASCRIPT
+        parameters:
+        - |
+          function g(o, p, d) {
+            var parts = p.split('.'), x = o;
+            for (var i = 0; i < parts.length; i++) {
+              if (x === null || typeof x !== 'object' || typeof x[parts[i]] === 'undefined') {
+                return d;
+              }
+              x = x[parts[i]];
+            }
+            return x;
+          }
+          function arr(v) {
+            if (v === null || typeof v === 'undefined') { return []; }
+            return v;
+          }
+          function join(v) {
+            var a = arr(v), out = [];
+            for (var i = 0; i < a.length; i++) { out.push(String(a[i])); }
+            return out.join(',');
+          }
+
+          var output = {data: {containers: []}, error: ''};
+          try {
+            var list = JSON.parse(value);
+            if (list && list.error) { output.error = String(list.error); return JSON.stringify(output); }
+            for (var i = 0; i < list.length; i++) {
+              var c = list[i], ports = arr(g(c, 'Ports', [])), port_strings = [];
+              for (var j = 0; j < ports.length; j++) {
+                var p = ports[j];
+                port_strings.push(g(p, 'protocol', 'tcp') + ':' + g(p, 'host_port', '') + '->' + g(p, 'container_port', ''));
+              }
+              output.data.containers.push({
+                id: String(g(c, 'Id', '')),
+                name: String(g(c, 'Names.0', g(c, 'Id', ''))),
+                image: String(g(c, 'Image', '')),
+                image_id: String(g(c, 'ImageID', '')),
+                state: String(g(c, 'State', 'unknown')),
+                pod: String(g(c, 'PodName', '')),
+                pod_id: String(g(c, 'Pod', '')),
+                restarts: g(c, 'Restarts', 0),
+                created: String(g(c, 'Created', '')),
+                started_at: g(c, 'StartedAt', 0),
+                exited: g(c, 'Exited', false),
+                exit_code: g(c, 'ExitCode', 0),
+                is_infra: g(c, 'IsInfra', false),
+                networks: join(g(c, 'Networks', [])),
+                mounts: join(g(c, 'Mounts', [])),
+                ports: port_strings.join(',')
+              });
+            }
+          }
+          catch (error) {
+            output.error = String(error);
+            Zabbix.log(3, '[ zt-ct-podman ] containers: ' + output.error);
+          }
+          return JSON.stringify(output);
+      tags:
+      - tag: component
+        value: raw
+    - uuid: bf545133ed7f4bab8f4ca054464f0533
+      name: Get data [Stats]
+      type: ZABBIX_ACTIVE
+      key: web.page.get[http://{$ZT_CT_PODMAN.HOST}:{$ZT_CT_PODMAN.PORT}/v6.0.0/libpod/containers/stats?stream=false]
+      history: '0'
+      value_type: JSON
+      description: 'Raw data from Podman API: http://{$ZT_CT_PODMAN.HOST}:{$ZT_CT_PODMAN.PORT}/v6.0.0/libpod/containers/stats?stream=false.'
+      preprocessing:
+      - type: CHECK_NOT_SUPPORTED
+        parameters:
+        - '-1'
+        error_handler: CUSTOM_VALUE
+        error_handler_params: '{"error":"Podman API unreachable","data":null}'
+      - type: REGEX
+        parameters:
+        - ^([\s\S]*?)\r?\n\r?\n([\s\S]*)$
+        - \2
+        error_handler: CUSTOM_VALUE
+        error_handler_params: '{"error":"Podman API unreachable","data":null}'
+      - type: JAVASCRIPT
+        parameters:
+        - |
+          function g(o, p, d) {
+            var parts = p.split('.'), x = o;
+            for (var i = 0; i < parts.length; i++) {
+              if (x === null || typeof x !== 'object' || typeof x[parts[i]] === 'undefined') {
+                return d;
+              }
+              x = x[parts[i]];
+            }
+            return x;
+          }
+          function arr(v) {
+            if (v === null || typeof v === 'undefined') { return []; }
+            return v;
+          }
+          function join(v) {
+            var a = arr(v), out = [];
+            for (var i = 0; i < a.length; i++) { out.push(String(a[i])); }
+            return out.join(',');
+          }
+
+          var output = {data: {stats: []}, error: ''};
+          try {
+            var response = JSON.parse(value);
+            if (response && response.error) { output.error = String(response.error); return JSON.stringify(output); }
+            output.data.stats = arr(g(response, 'Stats', []));
+          }
+          catch (error) {
+            output.error = String(error);
+            Zabbix.log(3, '[ zt-ct-podman ] stats: ' + output.error);
+          }
+          return JSON.stringify(output);
+      tags:
+      - tag: component
+        value: raw
+    - uuid: 9b9bdf23182b482f82c212fffad8f628
+      name: Get data [Pods]
+      type: ZABBIX_ACTIVE
+      key: web.page.get[http://{$ZT_CT_PODMAN.HOST}:{$ZT_CT_PODMAN.PORT}/v6.0.0/libpod/pods/json]
+      history: '0'
+      value_type: JSON
+      description: 'Raw data from Podman API: http://{$ZT_CT_PODMAN.HOST}:{$ZT_CT_PODMAN.PORT}/v6.0.0/libpod/pods/json.'
+      preprocessing:
+      - type: CHECK_NOT_SUPPORTED
+        parameters:
+        - '-1'
+        error_handler: CUSTOM_VALUE
+        error_handler_params: '{"error":"Podman API unreachable","data":null}'
+      - type: REGEX
+        parameters:
+        - ^([\s\S]*?)\r?\n\r?\n([\s\S]*)$
+        - \2
+        error_handler: CUSTOM_VALUE
+        error_handler_params: '{"error":"Podman API unreachable","data":null}'
+      - type: JAVASCRIPT
+        parameters:
+        - |
+          function g(o, p, d) {
+            var parts = p.split('.'), x = o;
+            for (var i = 0; i < parts.length; i++) {
+              if (x === null || typeof x !== 'object' || typeof x[parts[i]] === 'undefined') {
+                return d;
+              }
+              x = x[parts[i]];
+            }
+            return x;
+          }
+          function arr(v) {
+            if (v === null || typeof v === 'undefined') { return []; }
+            return v;
+          }
+          function join(v) {
+            var a = arr(v), out = [];
+            for (var i = 0; i < a.length; i++) { out.push(String(a[i])); }
+            return out.join(',');
+          }
+
+          var output = {data: {pods: []}, error: ''};
+          try {
+            var list = JSON.parse(value);
+            if (list && list.error) { output.error = String(list.error); return JSON.stringify(output); }
+            for (var i = 0; i < list.length; i++) {
+              var p = list[i], containers = arr(g(p, 'Containers', [])), ids = [], names = [], restarts = 0;
+              for (var j = 0; j < containers.length; j++) {
+                var c = containers[j];
+                if (g(c, 'IsInfra', false) === true || String(g(c, 'Names', '')).indexOf('-infra') > -1) {
+                  continue;
+                }
+                ids.push(String(g(c, 'Id', '')));
+                names.push(String(g(c, 'Names', '')));
+                restarts += Number(g(c, 'RestartCount', 0));
+              }
+              output.data.pods.push({
+                id: String(g(p, 'Id', '')),
+                name: String(g(p, 'Name', '')),
+                status: String(g(p, 'Status', 'unknown')),
+                namespace: String(g(p, 'Namespace', '')),
+                networks: join(g(p, 'Networks', [])),
+                containers: ids.length,
+                restart_total: restarts,
+                container_ids: ids.join(','),
+                container_names: names.join(',')
+              });
+            }
+          }
+          catch (error) {
+            output.error = String(error);
+            Zabbix.log(3, '[ zt-ct-podman ] pods: ' + output.error);
+          }
+          return JSON.stringify(output);
+      tags:
+      - tag: component
+        value: raw
+    - uuid: 99f001a6db6048998822212c6dbf9d0f
+      name: Get data [Disk usage]
+      type: ZABBIX_ACTIVE
+      key: web.page.get[http://{$ZT_CT_PODMAN.HOST}:{$ZT_CT_PODMAN.PORT}/v6.0.0/libpod/system/df]
+      history: '0'
+      value_type: JSON
+      description: 'Raw data from Podman API: http://{$ZT_CT_PODMAN.HOST}:{$ZT_CT_PODMAN.PORT}/v6.0.0/libpod/system/df.'
+      preprocessing:
+      - type: CHECK_NOT_SUPPORTED
+        parameters:
+        - '-1'
+        error_handler: CUSTOM_VALUE
+        error_handler_params: '{"error":"Podman API unreachable","data":null}'
+      - type: REGEX
+        parameters:
+        - ^([\s\S]*?)\r?\n\r?\n([\s\S]*)$
+        - \2
+        error_handler: CUSTOM_VALUE
+        error_handler_params: '{"error":"Podman API unreachable","data":null}'
+      tags:
+      - tag: component
+        value: raw
+    - uuid: 6223e3374c584f5091c4ed4c9706c8a8
+      name: API data collection error
+      type: DEPENDENT
+      key: zt.podman.api.error
+      value_type: CHAR
+      description: Non-empty when the Podman API response could not be parsed.
+      preprocessing:
+      - type: JSONPATH
+        parameters:
+        - $.error
+        error_handler: DISCARD_VALUE
+      - type: DISCARD_UNCHANGED_HEARTBEAT
+        parameters:
+        - 12h
+      master_item:
+        key: web.page.get[http://{$ZT_CT_PODMAN.HOST}:{$ZT_CT_PODMAN.PORT}/v6.0.0/libpod/containers/json?all=true]
+      tags:
+      - tag: component
+        value: system
+      triggers:
+      - uuid: 50528c624dab431ab003892247b867e9
+        expression: last(/zt-ct-podman/zt.podman.api.error)<>""
+        name: 'ZT Podman: API data collection failure'
+        priority: HIGH
+        description: Podman API is unreachable or returned an unexpected payload.
+        tags:
+        - tag: scope
+          value: notice
+    - uuid: 031e5bf3db674f3483d9bdea7873d1db
+      name: Podman version
+      type: DEPENDENT
+      key: zt.podman.host.version
+      value_type: CHAR
+      description: Podman version
+      preprocessing:
+      - type: JSONPATH
+        parameters:
+        - $.data.info.version.Version
+        error_handler: DISCARD_VALUE
+      - type: DISCARD_UNCHANGED_HEARTBEAT
+        parameters:
+        - 12h
+      master_item:
+        key: web.page.get[http://{$ZT_CT_PODMAN.HOST}:{$ZT_CT_PODMAN.PORT}/v6.0.0/libpod/info]
+      tags:
+      - tag: component
+        value: host
+      triggers:
+      - uuid: ef8f55eb435b4ccca6f027db8a8754ae
+        expression: change(/zt-ct-podman/zt.podman.host.version)<>0
+        name: 'ZT Podman: version changed'
+        priority: INFO
+        description: Podman version changed.
+        tags:
+        - tag: scope
+          value: notice
+        opdata: 'Podman version: {ITEM.LASTVALUE}'
+    - uuid: 52f30ff014c24a3a8083f1381e41074c
+      name: Podman API version
+      type: DEPENDENT
+      key: zt.podman.host.api.version
+      value_type: CHAR
+      description: Podman API version
+      preprocessing:
+      - type: JSONPATH
+        parameters:
+        - $.data.info.version.APIVersion
+        error_handler: DISCARD_VALUE
+      - type: DISCARD_UNCHANGED_HEARTBEAT
+        parameters:
+        - 12h
+      master_item:
+        key: web.page.get[http://{$ZT_CT_PODMAN.HOST}:{$ZT_CT_PODMAN.PORT}/v6.0.0/libpod/info]
+      tags:
+      - tag: component
+        value: host
+    - uuid: 1b261a2d94754920b99f5fd7e8c22558
+      name: Podman host architecture
+      type: DEPENDENT
+      key: zt.podman.host.os.arch
+      value_type: CHAR
+      description: Podman host architecture
+      preprocessing:
+      - type: JSONPATH
+        parameters:
+        - $.data.info.version.OsArch
+        error_handler: DISCARD_VALUE
+      - type: DISCARD_UNCHANGED_HEARTBEAT
+        parameters:
+        - 12h
+      master_item:
+        key: web.page.get[http://{$ZT_CT_PODMAN.HOST}:{$ZT_CT_PODMAN.PORT}/v6.0.0/libpod/info]
+      tags:
+      - tag: component
+        value: host
+    - uuid: f3e69850e58543178078bec9a8eee5c6
+      name: Podman host CPU cores
+      type: DEPENDENT
+      key: zt.podman.host.cpu.cores
+      value_type: UNSIGNED
+      description: Podman host CPU cores
+      preprocessing:
+      - type: JSONPATH
+        parameters:
+        - $.data.info.host.cpus
+        error_handler: DISCARD_VALUE
+      - type: DISCARD_UNCHANGED_HEARTBEAT
+        parameters:
+        - 12h
+      master_item:
+        key: web.page.get[http://{$ZT_CT_PODMAN.HOST}:{$ZT_CT_PODMAN.PORT}/v6.0.0/libpod/info]
+      tags:
+      - tag: component
+        value: host
+      units: cores
+    - uuid: 5214e649e2e949e6900163383e201406
+      name: Podman host idle CPU
+      type: DEPENDENT
+      key: zt.podman.host.cpu.util.idle
+      value_type: FLOAT
+      description: Podman host idle CPU
+      preprocessing:
+      - type: JSONPATH
+        parameters:
+        - $.data.info.host.cpuUtilization.idlePercent
+        error_handler: DISCARD_VALUE
+      - type: DISCARD_UNCHANGED_HEARTBEAT
+        parameters:
+        - 12h
+      master_item:
+        key: web.page.get[http://{$ZT_CT_PODMAN.HOST}:{$ZT_CT_PODMAN.PORT}/v6.0.0/libpod/info]
+      tags:
+      - tag: component
+        value: host
+      units: '%'
+      triggers:
+      - uuid: a00db95eae1b487d8bd2493089765686
+        expression: min(/zt-ct-podman/zt.podman.host.cpu.util.idle,5m)>(100-{$ZT_CT_PODMAN.HOST.CPU.HIGH})
+        name: 'ZT Podman: host CPU utilization high'
+        priority: WARNING
+        description: Host CPU utilization is above the configured threshold.
+        tags:
+        - tag: scope
+          value: notice
+        opdata: 'Idle CPU: {ITEM.LASTVALUE}%'
+    - uuid: 29f805dad6db4a4c871ca7cf5b5c1bcb
+      name: Podman host total memory
+      type: DEPENDENT
+      key: zt.podman.host.memory.total
+      value_type: UNSIGNED
+      description: Podman host total memory
+      preprocessing:
+      - type: JSONPATH
+        parameters:
+        - $.data.info.host.memTotal
+        error_handler: DISCARD_VALUE
+      - type: DISCARD_UNCHANGED_HEARTBEAT
+        parameters:
+        - 12h
+      master_item:
+        key: web.page.get[http://{$ZT_CT_PODMAN.HOST}:{$ZT_CT_PODMAN.PORT}/v6.0.0/libpod/info]
+      tags:
+      - tag: component
+        value: host
+      units: B
+    - uuid: fc996ea51d1e4326bbf6510e7a1708d5
+      name: Podman host free memory
+      type: DEPENDENT
+      key: zt.podman.host.memory.free
+      value_type: UNSIGNED
+      description: Podman host free memory
+      preprocessing:
+      - type: JSONPATH
+        parameters:
+        - $.data.info.host.memFree
+        error_handler: DISCARD_VALUE
+      - type: DISCARD_UNCHANGED_HEARTBEAT
+        parameters:
+        - 12h
+      master_item:
+        key: web.page.get[http://{$ZT_CT_PODMAN.HOST}:{$ZT_CT_PODMAN.PORT}/v6.0.0/libpod/info]
+      tags:
+      - tag: component
+        value: host
+      units: B
+      triggers:
+      - uuid: 82eaac9f11284b3caf4813d6b2fcf85a
+        expression: min(/zt-ct-podman/zt.podman.host.memory.free,5m)/(last(/zt-ct-podman/zt.podman.host.memory.total)+(last(/zt-ct-podman/zt.podman.host.memory.total)=0))*100*(last(/zt-ct-podman/zt.podman.host.memory.total)>0)>{$ZT_CT_PODMAN.HOST.MEMORY.HIGH}
+        name: 'ZT Podman: host memory utilization high'
+        priority: WARNING
+        description: Host memory utilization is above the configured threshold.
+        tags:
+        - tag: scope
+          value: notice
+    - uuid: cb2ad6156f8f4192b93852c2f624cd69
+      name: Podman host used memory
+      type: DEPENDENT
+      key: zt.podman.host.memory.used
+      value_type: UNSIGNED
+      description: Podman host used memory
+      preprocessing:
+      - type: JSONPATH
+        parameters:
+        - $.data.info.memUse
+        error_handler: DISCARD_VALUE
+      - type: DISCARD_UNCHANGED_HEARTBEAT
+        parameters:
+        - 12h
+      master_item:
+        key: web.page.get[http://{$ZT_CT_PODMAN.HOST}:{$ZT_CT_PODMAN.PORT}/v6.0.0/libpod/info]
+      tags:
+      - tag: component
+        value: host
+      units: B
+    - uuid: 2867b34ee7874f649339b70dfffb513b
+      name: Podman host total swap
+      type: DEPENDENT
+      key: zt.podman.host.swap.total
+      value_type: UNSIGNED
+      description: Podman host total swap
+      preprocessing:
+      - type: JSONPATH
+        parameters:
+        - $.data.info.host.swapTotal
+        error_handler: DISCARD_VALUE
+      - type: DISCARD_UNCHANGED_HEARTBEAT
+        parameters:
+        - 12h
+      master_item:
+        key: web.page.get[http://{$ZT_CT_PODMAN.HOST}:{$ZT_CT_PODMAN.PORT}/v6.0.0/libpod/info]
+      tags:
+      - tag: component
+        value: host
+      units: B
+    - uuid: 746eff4ab54648198b6bc9fddc6b3dc5
+      name: Podman host free swap
+      type: DEPENDENT
+      key: zt.podman.host.swap.free
+      value_type: UNSIGNED
+      description: Podman host free swap
+      preprocessing:
+      - type: JSONPATH
+        parameters:
+        - $.data.info.host.swapFree
+        error_handler: DISCARD_VALUE
+      - type: DISCARD_UNCHANGED_HEARTBEAT
+        parameters:
+        - 12h
+      master_item:
+        key: web.page.get[http://{$ZT_CT_PODMAN.HOST}:{$ZT_CT_PODMAN.PORT}/v6.0.0/libpod/info]
+      tags:
+      - tag: component
+        value: host
+      units: B
+    - uuid: 21cbfcfc33a54b958903850c6f9a931e
+      name: Podman host used swap
+      type: DEPENDENT
+      key: zt.podman.host.swap.used
+      value_type: UNSIGNED
+      description: Podman host used swap
+      preprocessing:
+      - type: JSONPATH
+        parameters:
+        - $.data.info.swapUse
+        error_handler: DISCARD_VALUE
+      - type: DISCARD_UNCHANGED_HEARTBEAT
+        parameters:
+        - 12h
+      master_item:
+        key: web.page.get[http://{$ZT_CT_PODMAN.HOST}:{$ZT_CT_PODMAN.PORT}/v6.0.0/libpod/info]
+      tags:
+      - tag: component
+        value: host
+      units: B
+    - uuid: 98fe8315144c40699741367539bd0214
+      name: Containers total
+      type: DEPENDENT
+      key: zt.podman.containers.total
+      value_type: UNSIGNED
+      description: Containers total
+      preprocessing:
+      - type: JSONPATH
+        parameters:
+        - $.data.info.store.containerStore.number
+        error_handler: DISCARD_VALUE
+      - type: DISCARD_UNCHANGED_HEARTBEAT
+        parameters:
+        - 12h
+      master_item:
+        key: web.page.get[http://{$ZT_CT_PODMAN.HOST}:{$ZT_CT_PODMAN.PORT}/v6.0.0/libpod/info]
+      tags:
+      - tag: component
+        value: host
+    - uuid: f58910c39c5047c8a243370d32cc2a6c
+      name: Containers running
+      type: DEPENDENT
+      key: zt.podman.containers.running
+      value_type: UNSIGNED
+      description: Containers running
+      preprocessing:
+      - type: JSONPATH
+        parameters:
+        - $.data.info.store.containerStore.running
+        error_handler: DISCARD_VALUE
+      - type: DISCARD_UNCHANGED_HEARTBEAT
+        parameters:
+        - 12h
+      master_item:
+        key: web.page.get[http://{$ZT_CT_PODMAN.HOST}:{$ZT_CT_PODMAN.PORT}/v6.0.0/libpod/info]
+      tags:
+      - tag: component
+        value: host
+    - uuid: 549f17b27a344433ae187360f735bd65
+      name: Containers stopped
+      type: DEPENDENT
+      key: zt.podman.containers.stopped
+      value_type: UNSIGNED
+      description: Containers stopped
+      preprocessing:
+      - type: JSONPATH
+        parameters:
+        - $.data.info.store.containerStore.stopped
+        error_handler: DISCARD_VALUE
+      - type: DISCARD_UNCHANGED_HEARTBEAT
+        parameters:
+        - 12h
+      master_item:
+        key: web.page.get[http://{$ZT_CT_PODMAN.HOST}:{$ZT_CT_PODMAN.PORT}/v6.0.0/libpod/info]
+      tags:
+      - tag: component
+        value: host
+    - uuid: bd7dcef42974400485ec6968bda1818d
+      name: Containers paused
+      type: DEPENDENT
+      key: zt.podman.containers.paused
+      value_type: UNSIGNED
+      description: Containers paused
+      preprocessing:
+      - type: JSONPATH
+        parameters:
+        - $.data.info.store.containerStore.paused
+        error_handler: DISCARD_VALUE
+      - type: DISCARD_UNCHANGED_HEARTBEAT
+        parameters:
+        - 12h
+      master_item:
+        key: web.page.get[http://{$ZT_CT_PODMAN.HOST}:{$ZT_CT_PODMAN.PORT}/v6.0.0/libpod/info]
+      tags:
+      - tag: component
+        value: host
+    - uuid: 127ffc414d174ea2a9eccb2484be9ba5
+      name: Images total
+      type: DEPENDENT
+      key: zt.podman.images.total
+      value_type: UNSIGNED
+      description: Images total
+      preprocessing:
+      - type: JSONPATH
+        parameters:
+        - $.data.info.store.imageStore.number
+        error_handler: DISCARD_VALUE
+      - type: DISCARD_UNCHANGED_HEARTBEAT
+        parameters:
+        - 12h
+      master_item:
+        key: web.page.get[http://{$ZT_CT_PODMAN.HOST}:{$ZT_CT_PODMAN.PORT}/v6.0.0/libpod/info]
+      tags:
+      - tag: component
+        value: host
+    - uuid: 28f6357be85644cf8b5c7520c14ccd5c
+      name: Images size
+      type: DEPENDENT
+      key: zt.podman.images.size
+      value_type: UNSIGNED
+      description: Total size of local images in bytes.
+      preprocessing:
+      - type: JSONPATH
+        parameters:
+        - $.ImagesSize
+        error_handler: DISCARD_VALUE
+      - type: DISCARD_UNCHANGED_HEARTBEAT
+        parameters:
+        - 12h
+      master_item:
+        key: web.page.get[http://{$ZT_CT_PODMAN.HOST}:{$ZT_CT_PODMAN.PORT}/v6.0.0/libpod/system/df]
+      tags:
+      - tag: component
+        value: storage
+      units: B
+    discovery_rules:
+    - uuid: e76886c9401147508cfcf80b9dfebe82
+      name: Container discovery
+      type: DEPENDENT
+      key: zt.podman.containers.discovery
+      filter:
+        evaltype: AND
+        conditions:
+        - macro: '{#CONTAINER.NAME}'
+          value: '{$ZT_CT_PODMAN.CONTAINER.FILTER.NAME.MATCHES}'
+        - macro: '{#CONTAINER.NAME}'
+          value: '{$ZT_CT_PODMAN.CONTAINER.FILTER.NAME.NOT_MATCHES}'
+          operator: NOT_MATCHES_REGEX
+        - macro: '{#CONTAINER.IMAGE}'
+          value: '{$ZT_CT_PODMAN.CONTAINER.FILTER.IMAGE.MATCHES}'
+        - macro: '{#CONTAINER.IMAGE}'
+          value: '{$ZT_CT_PODMAN.CONTAINER.FILTER.IMAGE.NOT_MATCHES}'
+          operator: NOT_MATCHES_REGEX
+        - macro: '{#CONTAINER.STATE}'
+          value: '{$ZT_CT_PODMAN.CONTAINER.FILTER.STATE.MATCHES}'
+        - macro: '{#CONTAINER.STATE}'
+          value: '{$ZT_CT_PODMAN.CONTAINER.FILTER.STATE.NOT_MATCHES}'
+          operator: NOT_MATCHES_REGEX
+        - macro: '{#CONTAINER.POD}'
+          value: '{$ZT_CT_PODMAN.CONTAINER.FILTER.POD.MATCHES}'
+        - macro: '{#CONTAINER.POD}'
+          value: '{$ZT_CT_PODMAN.CONTAINER.FILTER.POD.NOT_MATCHES}'
+          operator: NOT_MATCHES_REGEX
+      description: Discovery of all Podman containers, including stopped containers.
+      item_prototypes:
+      - uuid: 49cfd8e2588a4de098e746dad01e31ef
+        name: 'Container [{#CONTAINER.NAME}]: Get inspect data'
+        type: ZABBIX_ACTIVE
+        key: web.page.get[http://{$ZT_CT_PODMAN.HOST}:{$ZT_CT_PODMAN.PORT}/v6.0.0/libpod/containers/{#CONTAINER.NAME}/json]
+        history: '0'
+        value_type: JSON
+        description: 'Raw data from Podman API: http://{$ZT_CT_PODMAN.HOST}:{$ZT_CT_PODMAN.PORT}/v6.0.0/libpod/containers/{#CONTAINER.NAME}/json.'
+        preprocessing:
+        - type: CHECK_NOT_SUPPORTED
+          parameters:
+          - '-1'
+          error_handler: CUSTOM_VALUE
+          error_handler_params: '{"error":"Podman API unreachable","data":null}'
+        - type: REGEX
+          parameters:
+          - ^([\s\S]*?)\r?\n\r?\n([\s\S]*)$
+          - \2
+          error_handler: CUSTOM_VALUE
+          error_handler_params: '{"error":"Podman API unreachable","data":null}'
+        - type: JAVASCRIPT
+          parameters:
+          - |
+            function g(o, p, d) {
+              var parts = p.split('.'), x = o;
+              for (var i = 0; i < parts.length; i++) {
+                if (x === null || typeof x !== 'object' || typeof x[parts[i]] === 'undefined') {
+                  return d;
+                }
+                x = x[parts[i]];
+              }
+              return x;
+            }
+            function arr(v) {
+              if (v === null || typeof v === 'undefined') { return []; }
+              return v;
+            }
+            function join(v) {
+              var a = arr(v), out = [];
+              for (var i = 0; i < a.length; i++) { out.push(String(a[i])); }
+              return out.join(',');
+            }
+
+            var output = {data: {}, error: ''};
+            try {
+              var data = JSON.parse(value);
+              if (data && data.error) { output.error = String(data.error); return JSON.stringify(output); }
+              var mounts = arr(g(data, 'Mounts', [])), mount_list = [];
+              for (var i = 0; i < mounts.length; i++) {
+                var m = mounts[i];
+                mount_list.push({
+                  destination: String(g(m, 'Destination', '')),
+                  source: String(g(m, 'Source', '')),
+                  type: String(g(m, 'Type', '')),
+                  rw: g(m, 'RW', false) ? 1 : 0,
+                  mode: String(g(m, 'Mode', '')),
+                  propagation: String(g(m, 'Propagation', '')),
+                  options: join(g(m, 'Options', []))
+                });
+              }
+              var pm = g(data, 'NetworkSettings.Ports', {}), port_strings = [];
+              for (var key in pm) {
+                if (pm.hasOwnProperty(key)) {
+                  var binds = arr(pm[key]);
+                  for (var j = 0; j < binds.length; j++) {
+                    port_strings.push(key + '->' + String(g(binds[j], 'HostIp', '')) + ':' + String(g(binds[j], 'HostPort', '')));
+                  }
+                }
+              }
+              output.data = {
+                name: String(g(data, 'Name', '')),
+                image: String(g(data, 'Config.Image', '')),
+                state: String(g(data, 'State.Status', '')),
+                health: String(g(data, 'State.Health.Status', '')),
+                health_failing: g(data, 'State.Health.FailingStreak', 0),
+                runtime: String(g(data, 'HostConfig.Runtime', '')),
+                restart_policy: String(g(data, 'HostConfig.RestartPolicy.Name', '')),
+                created: String(g(data, 'Created', '')),
+                started: String(g(data, 'State.StartedAt', '')),
+                finished: String(g(data, 'State.FinishedAt', '')),
+                ports: port_strings.join(','),
+                mounts: mount_list
+              };
+            }
+            catch (error) {
+              output.error = String(error);
+              Zabbix.log(3, '[ zt-ct-podman ] inspect: ' + output.error);
+            }
+            return JSON.stringify(output);
+        tags:
+        - tag: component
+          value: raw
+        - tag: container
+          value: '{#CONTAINER.NAME}'
+        - tag: image
+          value: '{#CONTAINER.IMAGE}'
+        - tag: pod
+          value: '{#CONTAINER.POD}'
+        - tag: podman
+          value: container
+      - uuid: 9109a45efa1841719a22c6db340698bc
+        name: 'Container [{#CONTAINER.NAME}]: State'
+        type: DEPENDENT
+        key: zt.podman.container.state[{#CONTAINER.ID}]
+        value_type: CHAR
+        description: 'Container [{#CONTAINER.NAME}]: State'
+        preprocessing:
+        - type: JSONPATH
+          parameters:
+          - $.data.containers[?(@.id=='{#CONTAINER.ID}')].state.first()
+          error_handler: CUSTOM_VALUE
+          error_handler_params: unknown
+        - type: DISCARD_UNCHANGED_HEARTBEAT
+          parameters:
+          - 12h
+        master_item:
+          key: web.page.get[http://{$ZT_CT_PODMAN.HOST}:{$ZT_CT_PODMAN.PORT}/v6.0.0/libpod/containers/json?all=true]
+        tags:
+        - tag: component
+          value: system
+        - tag: container
+          value: '{#CONTAINER.NAME}'
+        - tag: image
+          value: '{#CONTAINER.IMAGE}'
+        - tag: pod
+          value: '{#CONTAINER.POD}'
+        - tag: podman
+          value: container
+        trigger_prototypes:
+        - uuid: 25b09559f068403f95c897460b046047
+          expression: last(/zt-ct-podman/zt.podman.container.state[{#CONTAINER.ID}])<>{$ZT_CT_PODMAN.CONTAINER.NORMAL_STATE:"{#CONTAINER.NAME}"}
+          name: 'ZT Podman: Container [{#CONTAINER.NAME}]: not in normal state'
+          priority: WARNING
+          description: Container state differs from the configured normal state.
+          tags:
+          - tag: scope
+            value: notice
+          opdata: 'State: {ITEM.LASTVALUE}'
+          dependencies:
+          - name: 'ZT Podman: API data collection failure'
+            expression: last(/zt-ct-podman/zt.podman.api.error)<>""
+      - uuid: 79c6427adf2a4e7991c1525ba6bd6a27
+        name: 'Container [{#CONTAINER.NAME}]: Image'
+        type: DEPENDENT
+        key: zt.podman.container.image[{#CONTAINER.ID}]
+        value_type: CHAR
+        description: 'Container [{#CONTAINER.NAME}]: Image'
+        preprocessing:
+        - type: JSONPATH
+          parameters:
+          - $.data.containers[?(@.id=='{#CONTAINER.ID}')].image.first()
+          error_handler: DISCARD_VALUE
+        - type: DISCARD_UNCHANGED_HEARTBEAT
+          parameters:
+          - 12h
+        master_item:
+          key: web.page.get[http://{$ZT_CT_PODMAN.HOST}:{$ZT_CT_PODMAN.PORT}/v6.0.0/libpod/containers/json?all=true]
+        tags:
+        - tag: component
+          value: system
+        - tag: container
+          value: '{#CONTAINER.NAME}'
+        - tag: image
+          value: '{#CONTAINER.IMAGE}'
+        - tag: pod
+          value: '{#CONTAINER.POD}'
+        - tag: podman
+          value: container
+      - uuid: 09cd8bb9d9c943da810692170914a881
+        name: 'Container [{#CONTAINER.NAME}]: Image ID'
+        type: DEPENDENT
+        key: zt.podman.container.image_id[{#CONTAINER.ID}]
+        value_type: CHAR
+        description: 'Container [{#CONTAINER.NAME}]: Image ID'
+        preprocessing:
+        - type: JSONPATH
+          parameters:
+          - $.data.containers[?(@.id=='{#CONTAINER.ID}')].image_id.first()
+          error_handler: DISCARD_VALUE
+        - type: DISCARD_UNCHANGED_HEARTBEAT
+          parameters:
+          - 12h
+        master_item:
+          key: web.page.get[http://{$ZT_CT_PODMAN.HOST}:{$ZT_CT_PODMAN.PORT}/v6.0.0/libpod/containers/json?all=true]
+        tags:
+        - tag: component
+          value: system
+        - tag: container
+          value: '{#CONTAINER.NAME}'
+        - tag: image
+          value: '{#CONTAINER.IMAGE}'
+        - tag: pod
+          value: '{#CONTAINER.POD}'
+        - tag: podman
+          value: container
+      - uuid: a56368d6098640b882e2684c7f270ca3
+        name: 'Container [{#CONTAINER.NAME}]: Pod'
+        type: DEPENDENT
+        key: zt.podman.container.pod[{#CONTAINER.ID}]
+        value_type: CHAR
+        description: 'Container [{#CONTAINER.NAME}]: Pod'
+        preprocessing:
+        - type: JSONPATH
+          parameters:
+          - $.data.containers[?(@.id=='{#CONTAINER.ID}')].pod.first()
+          error_handler: DISCARD_VALUE
+        - type: DISCARD_UNCHANGED_HEARTBEAT
+          parameters:
+          - 12h
+        master_item:
+          key: web.page.get[http://{$ZT_CT_PODMAN.HOST}:{$ZT_CT_PODMAN.PORT}/v6.0.0/libpod/containers/json?all=true]
+        tags:
+        - tag: component
+          value: system
+        - tag: container
+          value: '{#CONTAINER.NAME}'
+        - tag: image
+          value: '{#CONTAINER.IMAGE}'
+        - tag: pod
+          value: '{#CONTAINER.POD}'
+        - tag: podman
+          value: container
+      - uuid: b678e42c542a44baabced219e2494642
+        name: 'Container [{#CONTAINER.NAME}]: Pod ID'
+        type: DEPENDENT
+        key: zt.podman.container.pod_id[{#CONTAINER.ID}]
+        value_type: CHAR
+        description: 'Container [{#CONTAINER.NAME}]: Pod ID'
+        preprocessing:
+        - type: JSONPATH
+          parameters:
+          - $.data.containers[?(@.id=='{#CONTAINER.ID}')].pod_id.first()
+          error_handler: DISCARD_VALUE
+        - type: DISCARD_UNCHANGED_HEARTBEAT
+          parameters:
+          - 12h
+        master_item:
+          key: web.page.get[http://{$ZT_CT_PODMAN.HOST}:{$ZT_CT_PODMAN.PORT}/v6.0.0/libpod/containers/json?all=true]
+        tags:
+        - tag: component
+          value: system
+        - tag: container
+          value: '{#CONTAINER.NAME}'
+        - tag: image
+          value: '{#CONTAINER.IMAGE}'
+        - tag: pod
+          value: '{#CONTAINER.POD}'
+        - tag: podman
+          value: container
+      - uuid: 881ffe7b660e44eea06f4540c499beac
+        name: 'Container [{#CONTAINER.NAME}]: Restarts'
+        type: DEPENDENT
+        key: zt.podman.container.restarts[{#CONTAINER.ID}]
+        value_type: UNSIGNED
+        description: 'Container [{#CONTAINER.NAME}]: Restarts'
+        preprocessing:
+        - type: JSONPATH
+          parameters:
+          - $.data.containers[?(@.id=='{#CONTAINER.ID}')].restarts.first()
+          error_handler: DISCARD_VALUE
+        - type: DISCARD_UNCHANGED_HEARTBEAT
+          parameters:
+          - 12h
+        master_item:
+          key: web.page.get[http://{$ZT_CT_PODMAN.HOST}:{$ZT_CT_PODMAN.PORT}/v6.0.0/libpod/containers/json?all=true]
+        tags:
+        - tag: component
+          value: system
+        - tag: container
+          value: '{#CONTAINER.NAME}'
+        - tag: image
+          value: '{#CONTAINER.IMAGE}'
+        - tag: pod
+          value: '{#CONTAINER.POD}'
+        - tag: podman
+          value: container
+        units: count
+        trigger_prototypes:
+        - uuid: 1cb06a745fcc439b8ddc54bf33b30d77
+          expression: change(/zt-ct-podman/zt.podman.container.restarts[{#CONTAINER.ID}])>0 and {$ZT_CT_PODMAN.CONTAINER.RESTART.ALERT:"{#CONTAINER.NAME}"}=1
+          name: 'ZT Podman: Container [{#CONTAINER.NAME}]: restarted'
+          priority: WARNING
+          description: Container restart counter increased.
+          tags:
+          - tag: scope
+            value: notice
+          opdata: 'Restarts: {ITEM.LASTVALUE}'
+          dependencies:
+          - name: 'ZT Podman: API data collection failure'
+            expression: last(/zt-ct-podman/zt.podman.api.error)<>""
+      - uuid: e6d22366eaa3427abacde18301c99081
+        name: 'Container [{#CONTAINER.NAME}]: Last exit code'
+        type: DEPENDENT
+        key: zt.podman.container.exit_code[{#CONTAINER.ID}]
+        value_type: UNSIGNED
+        description: 'Container [{#CONTAINER.NAME}]: Last exit code'
+        preprocessing:
+        - type: JSONPATH
+          parameters:
+          - $.data.containers[?(@.id=='{#CONTAINER.ID}')].exit_code.first()
+          error_handler: DISCARD_VALUE
+        - type: DISCARD_UNCHANGED_HEARTBEAT
+          parameters:
+          - 12h
+        master_item:
+          key: web.page.get[http://{$ZT_CT_PODMAN.HOST}:{$ZT_CT_PODMAN.PORT}/v6.0.0/libpod/containers/json?all=true]
+        tags:
+        - tag: component
+          value: system
+        - tag: container
+          value: '{#CONTAINER.NAME}'
+        - tag: image
+          value: '{#CONTAINER.IMAGE}'
+        - tag: pod
+          value: '{#CONTAINER.POD}'
+        - tag: podman
+          value: container
+      - uuid: d04ca8d602a94fa7a8fc3d0d6f0b3283
+        name: 'Container [{#CONTAINER.NAME}]: Created'
+        type: DEPENDENT
+        key: zt.podman.container.created[{#CONTAINER.ID}]
+        value_type: CHAR
+        description: 'Container [{#CONTAINER.NAME}]: Created'
+        preprocessing:
+        - type: JSONPATH
+          parameters:
+          - $.data.containers[?(@.id=='{#CONTAINER.ID}')].created.first()
+          error_handler: DISCARD_VALUE
+        - type: DISCARD_UNCHANGED_HEARTBEAT
+          parameters:
+          - 12h
+        master_item:
+          key: web.page.get[http://{$ZT_CT_PODMAN.HOST}:{$ZT_CT_PODMAN.PORT}/v6.0.0/libpod/containers/json?all=true]
+        tags:
+        - tag: component
+          value: system
+        - tag: container
+          value: '{#CONTAINER.NAME}'
+        - tag: image
+          value: '{#CONTAINER.IMAGE}'
+        - tag: pod
+          value: '{#CONTAINER.POD}'
+        - tag: podman
+          value: container
+      - uuid: bafacf4c77554be4b70f17bf92027906
+        name: 'Container [{#CONTAINER.NAME}]: Published ports'
+        type: DEPENDENT
+        key: zt.podman.container.ports[{#CONTAINER.ID}]
+        value_type: CHAR
+        description: 'Container [{#CONTAINER.NAME}]: Published ports'
+        preprocessing:
+        - type: JSONPATH
+          parameters:
+          - $.data.containers[?(@.id=='{#CONTAINER.ID}')].ports.first()
+          error_handler: DISCARD_VALUE
+        - type: DISCARD_UNCHANGED_HEARTBEAT
+          parameters:
+          - 12h
+        master_item:
+          key: web.page.get[http://{$ZT_CT_PODMAN.HOST}:{$ZT_CT_PODMAN.PORT}/v6.0.0/libpod/containers/json?all=true]
+        tags:
+        - tag: component
+          value: system
+        - tag: container
+          value: '{#CONTAINER.NAME}'
+        - tag: image
+          value: '{#CONTAINER.IMAGE}'
+        - tag: pod
+          value: '{#CONTAINER.POD}'
+        - tag: podman
+          value: container
+      - uuid: 8f7733b45fc04553a8e17af43d3b3bbc
+        name: 'Container [{#CONTAINER.NAME}]: Infra container'
+        type: DEPENDENT
+        key: zt.podman.container.infra[{#CONTAINER.ID}]
+        value_type: UNSIGNED
+        description: 'Container [{#CONTAINER.NAME}]: Infra container'
+        preprocessing:
+        - type: JSONPATH
+          parameters:
+          - $.data.containers[?(@.id=='{#CONTAINER.ID}')].is_infra.first()
+          error_handler: DISCARD_VALUE
+        - type: DISCARD_UNCHANGED_HEARTBEAT
+          parameters:
+          - 12h
+        master_item:
+          key: web.page.get[http://{$ZT_CT_PODMAN.HOST}:{$ZT_CT_PODMAN.PORT}/v6.0.0/libpod/containers/json?all=true]
+        tags:
+        - tag: component
+          value: system
+        - tag: container
+          value: '{#CONTAINER.NAME}'
+        - tag: image
+          value: '{#CONTAINER.IMAGE}'
+        - tag: pod
+          value: '{#CONTAINER.POD}'
+        - tag: podman
+          value: container
+      - uuid: d3eb3ad27c7f42a3bb82bdf904f83d1e
+        name: 'Container [{#CONTAINER.NAME}]: CPU utilization'
+        type: DEPENDENT
+        key: zt.podman.container.cpu.util[{#CONTAINER.ID}]
+        value_type: FLOAT
+        description: 'Container [{#CONTAINER.NAME}]: CPU utilization'
+        preprocessing:
+        - type: JSONPATH
+          parameters:
+          - $.data.stats[?(@.ContainerID=='{#CONTAINER.ID}')].AvgCPU.first()
+          error_handler: DISCARD_VALUE
+        - type: DISCARD_UNCHANGED_HEARTBEAT
+          parameters:
+          - 10m
+        master_item:
+          key: web.page.get[http://{$ZT_CT_PODMAN.HOST}:{$ZT_CT_PODMAN.PORT}/v6.0.0/libpod/containers/stats?stream=false]
+        tags:
+        - tag: component
+          value: cpu
+        - tag: container
+          value: '{#CONTAINER.NAME}'
+        - tag: image
+          value: '{#CONTAINER.IMAGE}'
+        - tag: pod
+          value: '{#CONTAINER.POD}'
+        - tag: podman
+          value: container
+        units: '%'
+        trigger_prototypes:
+        - uuid: 56036a55917142999b4197e1ebd9412c
+          expression: min(/zt-ct-podman/zt.podman.container.cpu.util[{#CONTAINER.ID}],5m)>{$ZT_CT_PODMAN.CONTAINER.CPU.HIGH:"{#CONTAINER.NAME}"}
+          name: 'ZT Podman: Container [{#CONTAINER.NAME}]: high CPU'
+          priority: WARNING
+          description: Average CPU utilization is above the configured threshold.
+          tags:
+          - tag: scope
+            value: notice
+          opdata: 'CPU: {ITEM.LASTVALUE}%'
+          dependencies:
+          - name: 'ZT Podman: API data collection failure'
+            expression: last(/zt-ct-podman/zt.podman.api.error)<>""
+      - uuid: c6d9e564218549519a2566a50300e7c0
+        name: 'Container [{#CONTAINER.NAME}]: Memory used'
+        type: DEPENDENT
+        key: zt.podman.container.memory.used[{#CONTAINER.ID}]
+        value_type: UNSIGNED
+        description: 'Container [{#CONTAINER.NAME}]: Memory used'
+        preprocessing:
+        - type: JSONPATH
+          parameters:
+          - $.data.stats[?(@.ContainerID=='{#CONTAINER.ID}')].MemUsage.first()
+          error_handler: DISCARD_VALUE
+        - type: DISCARD_UNCHANGED_HEARTBEAT
+          parameters:
+          - 10m
+        master_item:
+          key: web.page.get[http://{$ZT_CT_PODMAN.HOST}:{$ZT_CT_PODMAN.PORT}/v6.0.0/libpod/containers/stats?stream=false]
+        tags:
+        - tag: component
+          value: memory
+        - tag: container
+          value: '{#CONTAINER.NAME}'
+        - tag: image
+          value: '{#CONTAINER.IMAGE}'
+        - tag: pod
+          value: '{#CONTAINER.POD}'
+        - tag: podman
+          value: container
+        units: B
+      - uuid: 1372f591774a4fde81712d6e3de84d13
+        name: 'Container [{#CONTAINER.NAME}]: Memory limit'
+        type: DEPENDENT
+        key: zt.podman.container.memory.limit[{#CONTAINER.ID}]
+        value_type: UNSIGNED
+        description: 'Container [{#CONTAINER.NAME}]: Memory limit'
+        preprocessing:
+        - type: JSONPATH
+          parameters:
+          - $.data.stats[?(@.ContainerID=='{#CONTAINER.ID}')].MemLimit.first()
+          error_handler: DISCARD_VALUE
+        - type: DISCARD_UNCHANGED_HEARTBEAT
+          parameters:
+          - 10m
+        master_item:
+          key: web.page.get[http://{$ZT_CT_PODMAN.HOST}:{$ZT_CT_PODMAN.PORT}/v6.0.0/libpod/containers/stats?stream=false]
+        tags:
+        - tag: component
+          value: memory
+        - tag: container
+          value: '{#CONTAINER.NAME}'
+        - tag: image
+          value: '{#CONTAINER.IMAGE}'
+        - tag: pod
+          value: '{#CONTAINER.POD}'
+        - tag: podman
+          value: container
+        units: B
+      - uuid: a4ef3b0a9b9e423c8f6480da48f180b8
+        name: 'Container [{#CONTAINER.NAME}]: Memory utilization'
+        type: DEPENDENT
+        key: zt.podman.container.memory.util[{#CONTAINER.ID}]
+        value_type: FLOAT
+        description: 'Container [{#CONTAINER.NAME}]: Memory utilization'
+        preprocessing:
+        - type: JSONPATH
+          parameters:
+          - $.data.stats[?(@.ContainerID=='{#CONTAINER.ID}')].MemPerc.first()
+          error_handler: DISCARD_VALUE
+        - type: DISCARD_UNCHANGED_HEARTBEAT
+          parameters:
+          - 10m
+        master_item:
+          key: web.page.get[http://{$ZT_CT_PODMAN.HOST}:{$ZT_CT_PODMAN.PORT}/v6.0.0/libpod/containers/stats?stream=false]
+        tags:
+        - tag: component
+          value: memory
+        - tag: container
+          value: '{#CONTAINER.NAME}'
+        - tag: image
+          value: '{#CONTAINER.IMAGE}'
+        - tag: pod
+          value: '{#CONTAINER.POD}'
+        - tag: podman
+          value: container
+        units: '%'
+        trigger_prototypes:
+        - uuid: e5d37a8f524c43b7b5cb1b15bd5ff122
+          expression: min(/zt-ct-podman/zt.podman.container.memory.util[{#CONTAINER.ID}],5m)>{$ZT_CT_PODMAN.CONTAINER.MEMORY.HIGH:"{#CONTAINER.NAME}"}
+          name: 'ZT Podman: Container [{#CONTAINER.NAME}]: high memory'
+          priority: WARNING
+          description: Memory utilization is above the configured threshold.
+          tags:
+          - tag: scope
+            value: notice
+          opdata: 'Memory: {ITEM.LASTVALUE}%'
+          dependencies:
+          - name: 'ZT Podman: API data collection failure'
+            expression: last(/zt-ct-podman/zt.podman.api.error)<>""
+      - uuid: bbe27218a43d4624982136d4661d14ae
+        name: 'Container [{#CONTAINER.NAME}]: Processes'
+        type: DEPENDENT
+        key: zt.podman.container.processes[{#CONTAINER.ID}]
+        value_type: UNSIGNED
+        description: 'Container [{#CONTAINER.NAME}]: Processes'
+        preprocessing:
+        - type: JSONPATH
+          parameters:
+          - $.data.stats[?(@.ContainerID=='{#CONTAINER.ID}')].PIDs.first()
+          error_handler: DISCARD_VALUE
+        - type: DISCARD_UNCHANGED_HEARTBEAT
+          parameters:
+          - 10m
+        master_item:
+          key: web.page.get[http://{$ZT_CT_PODMAN.HOST}:{$ZT_CT_PODMAN.PORT}/v6.0.0/libpod/containers/stats?stream=false]
+        tags:
+        - tag: component
+          value: resource
+        - tag: container
+          value: '{#CONTAINER.NAME}'
+        - tag: image
+          value: '{#CONTAINER.IMAGE}'
+        - tag: pod
+          value: '{#CONTAINER.POD}'
+        - tag: podman
+          value: container
+      - uuid: 00ad61cd8ac64042bffc5a729838e80f
+        name: 'Container [{#CONTAINER.NAME}]: Uptime'
+        type: DEPENDENT
+        key: zt.podman.container.uptime[{#CONTAINER.ID}]
+        value_type: FLOAT
+        description: 'Container [{#CONTAINER.NAME}]: Uptime'
+        preprocessing:
+        - type: JSONPATH
+          parameters:
+          - $.data.stats[?(@.ContainerID=='{#CONTAINER.ID}')].UpTime.first()
+          error_handler: DISCARD_VALUE
+        - type: MULTIPLIER
+          parameters:
+          - '1.0E-9'
+        - type: DISCARD_UNCHANGED_HEARTBEAT
+          parameters:
+          - 10m
+        master_item:
+          key: web.page.get[http://{$ZT_CT_PODMAN.HOST}:{$ZT_CT_PODMAN.PORT}/v6.0.0/libpod/containers/stats?stream=false]
+        tags:
+        - tag: component
+          value: resource
+        - tag: container
+          value: '{#CONTAINER.NAME}'
+        - tag: image
+          value: '{#CONTAINER.IMAGE}'
+        - tag: pod
+          value: '{#CONTAINER.POD}'
+        - tag: podman
+          value: container
+        units: s
+      - uuid: e00171ff787a449aa0887d5d09b3ab56
+        name: 'Container [{#CONTAINER.NAME}]: Block input'
+        type: DEPENDENT
+        key: zt.podman.container.block.in[{#CONTAINER.ID}]
+        value_type: UNSIGNED
+        description: 'Container [{#CONTAINER.NAME}]: Block input'
+        preprocessing:
+        - type: JSONPATH
+          parameters:
+          - $.data.stats[?(@.ContainerID=='{#CONTAINER.ID}')].BlockInput.first()
+          error_handler: DISCARD_VALUE
+        - type: DISCARD_UNCHANGED_HEARTBEAT
+          parameters:
+          - 10m
+        master_item:
+          key: web.page.get[http://{$ZT_CT_PODMAN.HOST}:{$ZT_CT_PODMAN.PORT}/v6.0.0/libpod/containers/stats?stream=false]
+        tags:
+        - tag: component
+          value: resource
+        - tag: container
+          value: '{#CONTAINER.NAME}'
+        - tag: image
+          value: '{#CONTAINER.IMAGE}'
+        - tag: pod
+          value: '{#CONTAINER.POD}'
+        - tag: podman
+          value: container
+        units: B
+      - uuid: 361ef46f7a254c7ea63af85d99db4602
+        name: 'Container [{#CONTAINER.NAME}]: Block output'
+        type: DEPENDENT
+        key: zt.podman.container.block.out[{#CONTAINER.ID}]
+        value_type: UNSIGNED
+        description: 'Container [{#CONTAINER.NAME}]: Block output'
+        preprocessing:
+        - type: JSONPATH
+          parameters:
+          - $.data.stats[?(@.ContainerID=='{#CONTAINER.ID}')].BlockOutput.first()
+          error_handler: DISCARD_VALUE
+        - type: DISCARD_UNCHANGED_HEARTBEAT
+          parameters:
+          - 10m
+        master_item:
+          key: web.page.get[http://{$ZT_CT_PODMAN.HOST}:{$ZT_CT_PODMAN.PORT}/v6.0.0/libpod/containers/stats?stream=false]
+        tags:
+        - tag: component
+          value: resource
+        - tag: container
+          value: '{#CONTAINER.NAME}'
+        - tag: image
+          value: '{#CONTAINER.IMAGE}'
+        - tag: pod
+          value: '{#CONTAINER.POD}'
+        - tag: podman
+          value: container
+        units: B
+      - uuid: 2cd93196cf9d42e2aa0ba3798e7a6720
+        name: 'Container [{#CONTAINER.NAME}]: Health status code'
+        type: DEPENDENT
+        key: zt.podman.container.health[{#CONTAINER.ID}]
+        value_type: UNSIGNED
+        description: 'Container [{#CONTAINER.NAME}]: Health status code'
+        preprocessing:
+        - type: JSONPATH
+          parameters:
+          - $.data.health
+          error_handler: DISCARD_VALUE
+        - type: JAVASCRIPT
+          parameters:
+          - |2
+
+            var map = {healthy: 1, starting: 2, unhealthy: 0, none: 3};
+            if (value === 'healthy') { return 1; }
+            if (value === 'starting') { return 2; }
+            if (value === 'unhealthy') { return 0; }
+            return 3;
+        - type: DISCARD_UNCHANGED_HEARTBEAT
+          parameters:
+          - 12h
+        master_item:
+          key: web.page.get[http://{$ZT_CT_PODMAN.HOST}:{$ZT_CT_PODMAN.PORT}/v6.0.0/libpod/containers/{#CONTAINER.NAME}/json]
+        tags:
+        - tag: component
+          value: health
+        - tag: container
+          value: '{#CONTAINER.NAME}'
+        - tag: image
+          value: '{#CONTAINER.IMAGE}'
+        - tag: pod
+          value: '{#CONTAINER.POD}'
+        - tag: podman
+          value: container
+        trigger_prototypes:
+        - uuid: e2449e45dbdd4efb88c00eccdbf099d6
+          expression: last(/zt-ct-podman/zt.podman.container.health[{#CONTAINER.ID}])=0
+          name: 'ZT Podman: Container [{#CONTAINER.NAME}]: unhealthy'
+          priority: HIGH
+          description: Container healthcheck reports unhealthy.
+          tags:
+          - tag: scope
+            value: notice
+          dependencies:
+          - name: 'ZT Podman: API data collection failure'
+            expression: last(/zt-ct-podman/zt.podman.api.error)<>""
+        - uuid: c1181a84b88a4cd0bd6fabdfbf88d2fc
+          expression: last(/zt-ct-podman/zt.podman.container.health[{#CONTAINER.ID}])=2 and {$ZT_CT_PODMAN.CONTAINER.HEALTH.ALERT_ON_STARTING:"{#CONTAINER.NAME}"}=1
+          name: 'ZT Podman: Container [{#CONTAINER.NAME}]: healthcheck starting'
+          priority: INFO
+          description: Container healthcheck is in starting state.
+          tags:
+          - tag: scope
+            value: notice
+          dependencies:
+          - name: 'ZT Podman: API data collection failure'
+            expression: last(/zt-ct-podman/zt.podman.api.error)<>""
+      - uuid: da9ac011b14c4e3bb8d65f04cbd0841b
+        name: 'Container [{#CONTAINER.NAME}]: Health status'
+        type: DEPENDENT
+        key: zt.podman.container.health.status[{#CONTAINER.ID}]
+        value_type: CHAR
+        description: 'Container [{#CONTAINER.NAME}]: Health status'
+        preprocessing:
+        - type: JSONPATH
+          parameters:
+          - $.data.health
+          error_handler: DISCARD_VALUE
+        - type: DISCARD_UNCHANGED_HEARTBEAT
+          parameters:
+          - 12h
+        master_item:
+          key: web.page.get[http://{$ZT_CT_PODMAN.HOST}:{$ZT_CT_PODMAN.PORT}/v6.0.0/libpod/containers/{#CONTAINER.NAME}/json]
+        tags:
+        - tag: component
+          value: health
+        - tag: container
+          value: '{#CONTAINER.NAME}'
+        - tag: image
+          value: '{#CONTAINER.IMAGE}'
+        - tag: pod
+          value: '{#CONTAINER.POD}'
+        - tag: podman
+          value: container
+      - uuid: e9746d3944024d7b965ca5bb1a01ee0f
+        name: 'Container [{#CONTAINER.NAME}]: Health failing streak'
+        type: DEPENDENT
+        key: zt.podman.container.health.failing[{#CONTAINER.ID}]
+        value_type: UNSIGNED
+        description: 'Container [{#CONTAINER.NAME}]: Health failing streak'
+        preprocessing:
+        - type: JSONPATH
+          parameters:
+          - $.data.health_failing
+          error_handler: DISCARD_VALUE
+        - type: DISCARD_UNCHANGED_HEARTBEAT
+          parameters:
+          - 12h
+        master_item:
+          key: web.page.get[http://{$ZT_CT_PODMAN.HOST}:{$ZT_CT_PODMAN.PORT}/v6.0.0/libpod/containers/{#CONTAINER.NAME}/json]
+        tags:
+        - tag: component
+          value: health
+        - tag: container
+          value: '{#CONTAINER.NAME}'
+        - tag: image
+          value: '{#CONTAINER.IMAGE}'
+        - tag: pod
+          value: '{#CONTAINER.POD}'
+        - tag: podman
+          value: container
+        units: count
+      - uuid: e63aaf733e2945f1aa609eee7f786291
+        name: 'Container [{#CONTAINER.NAME}]: Runtime'
+        type: DEPENDENT
+        key: zt.podman.container.runtime[{#CONTAINER.ID}]
+        value_type: CHAR
+        description: 'Container [{#CONTAINER.NAME}]: Runtime'
+        preprocessing:
+        - type: JSONPATH
+          parameters:
+          - $.data.runtime
+          error_handler: DISCARD_VALUE
+        - type: DISCARD_UNCHANGED_HEARTBEAT
+          parameters:
+          - 12h
+        master_item:
+          key: web.page.get[http://{$ZT_CT_PODMAN.HOST}:{$ZT_CT_PODMAN.PORT}/v6.0.0/libpod/containers/{#CONTAINER.NAME}/json]
+        tags:
+        - tag: component
+          value: health
+        - tag: container
+          value: '{#CONTAINER.NAME}'
+        - tag: image
+          value: '{#CONTAINER.IMAGE}'
+        - tag: pod
+          value: '{#CONTAINER.POD}'
+        - tag: podman
+          value: container
+      - uuid: ef1048c77c9b48279a627bdcc84ecced
+        name: 'Container [{#CONTAINER.NAME}]: Restart policy'
+        type: DEPENDENT
+        key: zt.podman.container.restart_policy[{#CONTAINER.ID}]
+        value_type: CHAR
+        description: 'Container [{#CONTAINER.NAME}]: Restart policy'
+        preprocessing:
+        - type: JSONPATH
+          parameters:
+          - $.data.restart_policy
+          error_handler: DISCARD_VALUE
+        - type: DISCARD_UNCHANGED_HEARTBEAT
+          parameters:
+          - 12h
+        master_item:
+          key: web.page.get[http://{$ZT_CT_PODMAN.HOST}:{$ZT_CT_PODMAN.PORT}/v6.0.0/libpod/containers/{#CONTAINER.NAME}/json]
+        tags:
+        - tag: component
+          value: health
+        - tag: container
+          value: '{#CONTAINER.NAME}'
+        - tag: image
+          value: '{#CONTAINER.IMAGE}'
+        - tag: pod
+          value: '{#CONTAINER.POD}'
+        - tag: podman
+          value: container
+      - uuid: 1ae3932fabb246349c069113830b820f
+        name: 'Container [{#CONTAINER.NAME}]: Inspect error'
+        type: DEPENDENT
+        key: zt.podman.container.inspect.error[{#CONTAINER.ID}]
+        value_type: CHAR
+        description: Non-empty when container inspect data could not be parsed.
+        preprocessing:
+        - type: JSONPATH
+          parameters:
+          - $.error
+          error_handler: DISCARD_VALUE
+        - type: DISCARD_UNCHANGED_HEARTBEAT
+          parameters:
+          - 12h
+        master_item:
+          key: web.page.get[http://{$ZT_CT_PODMAN.HOST}:{$ZT_CT_PODMAN.PORT}/v6.0.0/libpod/containers/{#CONTAINER.NAME}/json]
+        tags:
+        - tag: component
+          value: system
+        - tag: container
+          value: '{#CONTAINER.NAME}'
+        - tag: image
+          value: '{#CONTAINER.IMAGE}'
+        - tag: pod
+          value: '{#CONTAINER.POD}'
+        - tag: podman
+          value: container
+        trigger_prototypes:
+        - uuid: bfd3fbc9c9624d5ab33449b24b9c8c30
+          expression: last(/zt-ct-podman/zt.podman.container.inspect.error[{#CONTAINER.ID}])<>""
+          name: 'ZT Podman: Container [{#CONTAINER.NAME}]: inspect failure'
+          priority: HIGH
+          description: Container inspect request failed.
+          tags:
+          - tag: scope
+            value: notice
+          dependencies:
+          - name: 'ZT Podman: API data collection failure'
+            expression: last(/zt-ct-podman/zt.podman.api.error)<>""
+      master_item:
+        key: web.page.get[http://{$ZT_CT_PODMAN.HOST}:{$ZT_CT_PODMAN.PORT}/v6.0.0/libpod/containers/json?all=true]
+      lld_macro_paths:
+      - lld_macro: '{#CONTAINER.ID}'
+        path: $.id
+      - lld_macro: '{#CONTAINER.NAME}'
+        path: $.name
+      - lld_macro: '{#CONTAINER.IMAGE}'
+        path: $.image
+      - lld_macro: '{#CONTAINER.STATE}'
+        path: $.state
+      - lld_macro: '{#CONTAINER.POD}'
+        path: $.pod
+      - lld_macro: '{#CONTAINER.PODID}'
+        path: $.pod_id
+      preprocessing:
+      - type: JSONPATH
+        parameters:
+        - $.data.containers
+        error_handler: CUSTOM_VALUE
+        error_handler_params: '[]'
+    - uuid: 53c15200f2924032a6a7863b34773e1a
+      name: Network discovery for [{#CONTAINER.NAME}]
+      type: DEPENDENT
+      key: zt.podman.container.networks.discovery[{#CONTAINER.ID}]
+      filter:
+        evaltype: AND
+        conditions:
+        - macro: '{#NETWORK.INTERFACE}'
+          value: '{$ZT_CT_PODMAN.NETWORK.FILTER.INTERFACE.MATCHES}'
+        - macro: '{#NETWORK.INTERFACE}'
+          value: '{$ZT_CT_PODMAN.NETWORK.FILTER.INTERFACE.NOT_MATCHES}'
+          operator: NOT_MATCHES_REGEX
+      description: Discovery of network interfaces of a container.
+      item_prototypes:
+      - uuid: 8126109359674712bf9d00e5fc2c48d1
+        name: 'Container [{#CONTAINER.NAME}]: Interface [{#NETWORK.INTERFACE}] received bytes'
+        type: DEPENDENT
+        key: zt.podman.container.network.rx_bytes[{#CONTAINER.ID},{#NETWORK.INTERFACE}]
+        value_type: UNSIGNED
+        description: Container interface received bytes.
+        preprocessing:
+        - type: JSONPATH
+          parameters:
+          - $.data.stats[?(@.ContainerID=="{#CONTAINER.ID}")].Network["{#NETWORK.INTERFACE}"].RxBytes.first()
+          error_handler: DISCARD_VALUE
+        - type: DISCARD_UNCHANGED_HEARTBEAT
+          parameters:
+          - 10m
+        master_item:
+          key: web.page.get[http://{$ZT_CT_PODMAN.HOST}:{$ZT_CT_PODMAN.PORT}/v6.0.0/libpod/containers/stats?stream=false]
+        tags:
+        - tag: component
+          value: network
+        - tag: container
+          value: '{#CONTAINER.NAME}'
+        - tag: interface
+          value: '{#NETWORK.INTERFACE}'
+        units: B
+      - uuid: 754173ea89634660b0fed472d82bc52a
+        name: 'Container [{#CONTAINER.NAME}]: Interface [{#NETWORK.INTERFACE}] transmitted bytes'
+        type: DEPENDENT
+        key: zt.podman.container.network.tx_bytes[{#CONTAINER.ID},{#NETWORK.INTERFACE}]
+        value_type: UNSIGNED
+        description: Container interface transmitted bytes.
+        preprocessing:
+        - type: JSONPATH
+          parameters:
+          - $.data.stats[?(@.ContainerID=="{#CONTAINER.ID}")].Network["{#NETWORK.INTERFACE}"].TxBytes.first()
+          error_handler: DISCARD_VALUE
+        - type: DISCARD_UNCHANGED_HEARTBEAT
+          parameters:
+          - 10m
+        master_item:
+          key: web.page.get[http://{$ZT_CT_PODMAN.HOST}:{$ZT_CT_PODMAN.PORT}/v6.0.0/libpod/containers/stats?stream=false]
+        tags:
+        - tag: component
+          value: network
+        - tag: container
+          value: '{#CONTAINER.NAME}'
+        - tag: interface
+          value: '{#NETWORK.INTERFACE}'
+        units: B
+      - uuid: a09c9bf8bf1141dcab1c4f582296dd16
+        name: 'Container [{#CONTAINER.NAME}]: Interface [{#NETWORK.INTERFACE}] received packets'
+        type: DEPENDENT
+        key: zt.podman.container.network.rx_packets[{#CONTAINER.ID},{#NETWORK.INTERFACE}]
+        value_type: UNSIGNED
+        description: Container interface received packets.
+        preprocessing:
+        - type: JSONPATH
+          parameters:
+          - $.data.stats[?(@.ContainerID=="{#CONTAINER.ID}")].Network["{#NETWORK.INTERFACE}"].RxPackets.first()
+          error_handler: DISCARD_VALUE
+        - type: DISCARD_UNCHANGED_HEARTBEAT
+          parameters:
+          - 10m
+        master_item:
+          key: web.page.get[http://{$ZT_CT_PODMAN.HOST}:{$ZT_CT_PODMAN.PORT}/v6.0.0/libpod/containers/stats?stream=false]
+        tags:
+        - tag: component
+          value: network
+        - tag: container
+          value: '{#CONTAINER.NAME}'
+        - tag: interface
+          value: '{#NETWORK.INTERFACE}'
+        units: packets
+      - uuid: a3414b33ddc64b1192fb74ffb0cbbeae
+        name: 'Container [{#CONTAINER.NAME}]: Interface [{#NETWORK.INTERFACE}] transmitted packets'
+        type: DEPENDENT
+        key: zt.podman.container.network.tx_packets[{#CONTAINER.ID},{#NETWORK.INTERFACE}]
+        value_type: UNSIGNED
+        description: Container interface transmitted packets.
+        preprocessing:
+        - type: JSONPATH
+          parameters:
+          - $.data.stats[?(@.ContainerID=="{#CONTAINER.ID}")].Network["{#NETWORK.INTERFACE}"].TxPackets.first()
+          error_handler: DISCARD_VALUE
+        - type: DISCARD_UNCHANGED_HEARTBEAT
+          parameters:
+          - 10m
+        master_item:
+          key: web.page.get[http://{$ZT_CT_PODMAN.HOST}:{$ZT_CT_PODMAN.PORT}/v6.0.0/libpod/containers/stats?stream=false]
+        tags:
+        - tag: component
+          value: network
+        - tag: container
+          value: '{#CONTAINER.NAME}'
+        - tag: interface
+          value: '{#NETWORK.INTERFACE}'
+        units: packets
+      - uuid: 417d3b0d1649487bb904422a2cfb134a
+        name: 'Container [{#CONTAINER.NAME}]: Interface [{#NETWORK.INTERFACE}] receive errors'
+        type: DEPENDENT
+        key: zt.podman.container.network.rx_errors[{#CONTAINER.ID},{#NETWORK.INTERFACE}]
+        value_type: UNSIGNED
+        description: Container interface receive errors.
+        preprocessing:
+        - type: JSONPATH
+          parameters:
+          - $.data.stats[?(@.ContainerID=="{#CONTAINER.ID}")].Network["{#NETWORK.INTERFACE}"].RxErrors.first()
+          error_handler: DISCARD_VALUE
+        - type: DISCARD_UNCHANGED_HEARTBEAT
+          parameters:
+          - 10m
+        master_item:
+          key: web.page.get[http://{$ZT_CT_PODMAN.HOST}:{$ZT_CT_PODMAN.PORT}/v6.0.0/libpod/containers/stats?stream=false]
+        tags:
+        - tag: component
+          value: network
+        - tag: container
+          value: '{#CONTAINER.NAME}'
+        - tag: interface
+          value: '{#NETWORK.INTERFACE}'
+        units: errors
+        trigger_prototypes:
+        - uuid: c0c9ca7ac3e84f69bd515f98105c6b47
+          expression: change(/zt-ct-podman/zt.podman.container.network.rx_errors[{#CONTAINER.ID},{#NETWORK.INTERFACE}])>0
+          name: 'ZT Podman: Container [{#CONTAINER.NAME}]: interface [{#NETWORK.INTERFACE}] errors'
+          priority: WARNING
+          description: Network error counter changed.
+          tags:
+          - tag: scope
+            value: notice
+          dependencies:
+          - name: 'ZT Podman: API data collection failure'
+            expression: last(/zt-ct-podman/zt.podman.api.error)<>""
+      - uuid: 88ee397ffda24272b046a223d57b9c04
+        name: 'Container [{#CONTAINER.NAME}]: Interface [{#NETWORK.INTERFACE}] transmit errors'
+        type: DEPENDENT
+        key: zt.podman.container.network.tx_errors[{#CONTAINER.ID},{#NETWORK.INTERFACE}]
+        value_type: UNSIGNED
+        description: Container interface transmit errors.
+        preprocessing:
+        - type: JSONPATH
+          parameters:
+          - $.data.stats[?(@.ContainerID=="{#CONTAINER.ID}")].Network["{#NETWORK.INTERFACE}"].TxErrors.first()
+          error_handler: DISCARD_VALUE
+        - type: DISCARD_UNCHANGED_HEARTBEAT
+          parameters:
+          - 10m
+        master_item:
+          key: web.page.get[http://{$ZT_CT_PODMAN.HOST}:{$ZT_CT_PODMAN.PORT}/v6.0.0/libpod/containers/stats?stream=false]
+        tags:
+        - tag: component
+          value: network
+        - tag: container
+          value: '{#CONTAINER.NAME}'
+        - tag: interface
+          value: '{#NETWORK.INTERFACE}'
+        units: errors
+        trigger_prototypes:
+        - uuid: f933761bccb1491a8d36ba84222d5dc0
+          expression: change(/zt-ct-podman/zt.podman.container.network.tx_errors[{#CONTAINER.ID},{#NETWORK.INTERFACE}])>0
+          name: 'ZT Podman: Container [{#CONTAINER.NAME}]: interface [{#NETWORK.INTERFACE}] errors'
+          priority: WARNING
+          description: Network error counter changed.
+          tags:
+          - tag: scope
+            value: notice
+          dependencies:
+          - name: 'ZT Podman: API data collection failure'
+            expression: last(/zt-ct-podman/zt.podman.api.error)<>""
+      - uuid: ce32a87fb53c492c8d1dfacab63f1a3a
+        name: 'Container [{#CONTAINER.NAME}]: Interface [{#NETWORK.INTERFACE}] dropped incoming packets'
+        type: DEPENDENT
+        key: zt.podman.container.network.rx_dropped[{#CONTAINER.ID},{#NETWORK.INTERFACE}]
+        value_type: UNSIGNED
+        description: Container interface dropped incoming packets.
+        preprocessing:
+        - type: JSONPATH
+          parameters:
+          - $.data.stats[?(@.ContainerID=="{#CONTAINER.ID}")].Network["{#NETWORK.INTERFACE}"].RxDropped.first()
+          error_handler: DISCARD_VALUE
+        - type: DISCARD_UNCHANGED_HEARTBEAT
+          parameters:
+          - 10m
+        master_item:
+          key: web.page.get[http://{$ZT_CT_PODMAN.HOST}:{$ZT_CT_PODMAN.PORT}/v6.0.0/libpod/containers/stats?stream=false]
+        tags:
+        - tag: component
+          value: network
+        - tag: container
+          value: '{#CONTAINER.NAME}'
+        - tag: interface
+          value: '{#NETWORK.INTERFACE}'
+        units: packets
+      - uuid: 482a1388c690434c90187289645f1dd8
+        name: 'Container [{#CONTAINER.NAME}]: Interface [{#NETWORK.INTERFACE}] dropped outgoing packets'
+        type: DEPENDENT
+        key: zt.podman.container.network.tx_dropped[{#CONTAINER.ID},{#NETWORK.INTERFACE}]
+        value_type: UNSIGNED
+        description: Container interface dropped outgoing packets.
+        preprocessing:
+        - type: JSONPATH
+          parameters:
+          - $.data.stats[?(@.ContainerID=="{#CONTAINER.ID}")].Network["{#NETWORK.INTERFACE}"].TxDropped.first()
+          error_handler: DISCARD_VALUE
+        - type: DISCARD_UNCHANGED_HEARTBEAT
+          parameters:
+          - 10m
+        master_item:
+          key: web.page.get[http://{$ZT_CT_PODMAN.HOST}:{$ZT_CT_PODMAN.PORT}/v6.0.0/libpod/containers/stats?stream=false]
+        tags:
+        - tag: component
+          value: network
+        - tag: container
+          value: '{#CONTAINER.NAME}'
+        - tag: interface
+          value: '{#NETWORK.INTERFACE}'
+        units: packets
+      - uuid: 036aa36a823b4301bcc7a18b31a4d7f9
+        name: 'Container [{#CONTAINER.NAME}]: Interface [{#NETWORK.INTERFACE}] input rate'
+        type: DEPENDENT
+        key: zt.podman.container.network.rx_bps[{#CONTAINER.ID},{#NETWORK.INTERFACE}]
+        value_type: FLOAT
+        description: Container interface input rate in bits per second.
+        preprocessing:
+        - type: JSONPATH
+          parameters:
+          - $.data.stats[?(@.ContainerID=="{#CONTAINER.ID}")].Network["{#NETWORK.INTERFACE}"].RxBytes.first()
+          error_handler: DISCARD_VALUE
+        - type: CHANGE_PER_SECOND
+        - type: MULTIPLIER
+          parameters:
+          - '8'
+        - type: DISCARD_UNCHANGED_HEARTBEAT
+          parameters:
+          - 10m
+        master_item:
+          key: web.page.get[http://{$ZT_CT_PODMAN.HOST}:{$ZT_CT_PODMAN.PORT}/v6.0.0/libpod/containers/stats?stream=false]
+        tags:
+        - tag: component
+          value: network
+        - tag: container
+          value: '{#CONTAINER.NAME}'
+        - tag: interface
+          value: '{#NETWORK.INTERFACE}'
+        units: bps
+      - uuid: 95d5c1fb4f114afc9ba5a972052c034a
+        name: 'Container [{#CONTAINER.NAME}]: Interface [{#NETWORK.INTERFACE}] output rate'
+        type: DEPENDENT
+        key: zt.podman.container.network.tx_bps[{#CONTAINER.ID},{#NETWORK.INTERFACE}]
+        value_type: FLOAT
+        description: Container interface output rate in bits per second.
+        preprocessing:
+        - type: JSONPATH
+          parameters:
+          - $.data.stats[?(@.ContainerID=="{#CONTAINER.ID}")].Network["{#NETWORK.INTERFACE}"].TxBytes.first()
+          error_handler: DISCARD_VALUE
+        - type: CHANGE_PER_SECOND
+        - type: MULTIPLIER
+          parameters:
+          - '8'
+        - type: DISCARD_UNCHANGED_HEARTBEAT
+          parameters:
+          - 10m
+        master_item:
+          key: web.page.get[http://{$ZT_CT_PODMAN.HOST}:{$ZT_CT_PODMAN.PORT}/v6.0.0/libpod/containers/stats?stream=false]
+        tags:
+        - tag: component
+          value: network
+        - tag: container
+          value: '{#CONTAINER.NAME}'
+        - tag: interface
+          value: '{#NETWORK.INTERFACE}'
+        units: bps
+      parent_discovery_rule:
+        key: zt.podman.containers.discovery
+      master_item:
+        key: web.page.get[http://{$ZT_CT_PODMAN.HOST}:{$ZT_CT_PODMAN.PORT}/v6.0.0/libpod/containers/stats?stream=false]
+      lld_macro_paths:
+      - lld_macro: '{#NETWORK.INTERFACE}'
+        path: $.iface
+      preprocessing:
+      - type: JSONPATH
+        parameters:
+        - $.data.stats[?(@.ContainerID=="{#CONTAINER.ID}")].Network.first()
+        error_handler: CUSTOM_VALUE
+        error_handler_params: '{}'
+      - type: JAVASCRIPT
+        parameters:
+        - |-
+          var network;
+          try { network = JSON.parse(value); }
+          catch (error) { Zabbix.log(4, '[ zt-ct-podman ] network: ' + error); return '[]'; }
+          var output = [];
+          for (var iface in network) {
+            if (network.hasOwnProperty(iface)) { output.push({iface: iface}); }
+          }
+          return JSON.stringify(output);
+    - uuid: 5fb034cf8c22482a85cc8ef03c1c507f
+      name: Mount discovery for [{#CONTAINER.NAME}]
+      type: ZABBIX_ACTIVE
+      key: web.page.get[http://{$ZT_CT_PODMAN.HOST}:{$ZT_CT_PODMAN.PORT}/v6.0.0/libpod/containers/{#CONTAINER.NAME}/json?placebo=mounts]
+      delay: 1h
+      filter:
+        evaltype: AND
+        conditions:
+        - macro: '{#MOUNT.DESTINATION}'
+          value: '{$ZT_CT_PODMAN.MOUNT.FILTER.DESTINATION.MATCHES}'
+        - macro: '{#MOUNT.DESTINATION}'
+          value: '{$ZT_CT_PODMAN.MOUNT.FILTER.DESTINATION.NOT_MATCHES}'
+          operator: NOT_MATCHES_REGEX
+        - macro: '{#MOUNT.TYPE}'
+          value: '{$ZT_CT_PODMAN.MOUNT.FILTER.TYPE.MATCHES}'
+        - macro: '{#MOUNT.TYPE}'
+          value: '{$ZT_CT_PODMAN.MOUNT.FILTER.TYPE.NOT_MATCHES}'
+          operator: NOT_MATCHES_REGEX
+      description: Discovery of mounts of a container.
+      item_prototypes:
+      - uuid: c3a0e74a59b048099acce320e00b1fd1
+        name: 'Container [{#CONTAINER.NAME}]: Mount [{#MOUNT.DESTINATION}] source'
+        type: DEPENDENT
+        key: zt.podman.container.mount.source[{#CONTAINER.ID},{#MOUNT.DESTINATION}]
+        value_type: CHAR
+        description: Container mount source.
+        preprocessing:
+        - type: JSONPATH
+          parameters:
+          - $.data.mounts[?(@.destination=="{#MOUNT.DESTINATION}")].source.first()
+          error_handler: DISCARD_VALUE
+        - type: DISCARD_UNCHANGED_HEARTBEAT
+          parameters:
+          - 12h
+        master_item:
+          key: web.page.get[http://{$ZT_CT_PODMAN.HOST}:{$ZT_CT_PODMAN.PORT}/v6.0.0/libpod/containers/{#CONTAINER.NAME}/json?placebo=item&mount={#MOUNT.DESTINATION}]
+        tags:
+        - tag: component
+          value: mount
+        - tag: container
+          value: '{#CONTAINER.NAME}'
+        - tag: mount
+          value: '{#MOUNT.DESTINATION}'
+      - uuid: 9f2f57a8758a4b42a47ea31688383e79
+        name: 'Container [{#CONTAINER.NAME}]: Mount [{#MOUNT.DESTINATION}] destination'
+        type: DEPENDENT
+        key: zt.podman.container.mount.destination[{#CONTAINER.ID},{#MOUNT.DESTINATION}]
+        value_type: CHAR
+        description: Container mount destination.
+        preprocessing:
+        - type: JSONPATH
+          parameters:
+          - $.data.mounts[?(@.destination=="{#MOUNT.DESTINATION}")].destination.first()
+          error_handler: DISCARD_VALUE
+        - type: DISCARD_UNCHANGED_HEARTBEAT
+          parameters:
+          - 12h
+        master_item:
+          key: web.page.get[http://{$ZT_CT_PODMAN.HOST}:{$ZT_CT_PODMAN.PORT}/v6.0.0/libpod/containers/{#CONTAINER.NAME}/json?placebo=item&mount={#MOUNT.DESTINATION}]
+        tags:
+        - tag: component
+          value: mount
+        - tag: container
+          value: '{#CONTAINER.NAME}'
+        - tag: mount
+          value: '{#MOUNT.DESTINATION}'
+      - uuid: d70b96632e664c229c9c0ad549b3cc14
+        name: 'Container [{#CONTAINER.NAME}]: Mount [{#MOUNT.DESTINATION}] type'
+        type: DEPENDENT
+        key: zt.podman.container.mount.type[{#CONTAINER.ID},{#MOUNT.DESTINATION}]
+        value_type: CHAR
+        description: Container mount type.
+        preprocessing:
+        - type: JSONPATH
+          parameters:
+          - $.data.mounts[?(@.destination=="{#MOUNT.DESTINATION}")].type.first()
+          error_handler: DISCARD_VALUE
+        - type: DISCARD_UNCHANGED_HEARTBEAT
+          parameters:
+          - 12h
+        master_item:
+          key: web.page.get[http://{$ZT_CT_PODMAN.HOST}:{$ZT_CT_PODMAN.PORT}/v6.0.0/libpod/containers/{#CONTAINER.NAME}/json?placebo=item&mount={#MOUNT.DESTINATION}]
+        tags:
+        - tag: component
+          value: mount
+        - tag: container
+          value: '{#CONTAINER.NAME}'
+        - tag: mount
+          value: '{#MOUNT.DESTINATION}'
+      - uuid: b869726a8e65437daeea97642ea7bba1
+        name: 'Container [{#CONTAINER.NAME}]: Mount [{#MOUNT.DESTINATION}] read-write flag'
+        type: DEPENDENT
+        key: zt.podman.container.mount.rw[{#CONTAINER.ID},{#MOUNT.DESTINATION}]
+        value_type: UNSIGNED
+        description: Container mount read-write flag.
+        preprocessing:
+        - type: JSONPATH
+          parameters:
+          - $.data.mounts[?(@.destination=="{#MOUNT.DESTINATION}")].rw.first()
+          error_handler: DISCARD_VALUE
+        - type: DISCARD_UNCHANGED_HEARTBEAT
+          parameters:
+          - 12h
+        master_item:
+          key: web.page.get[http://{$ZT_CT_PODMAN.HOST}:{$ZT_CT_PODMAN.PORT}/v6.0.0/libpod/containers/{#CONTAINER.NAME}/json?placebo=item&mount={#MOUNT.DESTINATION}]
+        tags:
+        - tag: component
+          value: mount
+        - tag: container
+          value: '{#CONTAINER.NAME}'
+        - tag: mount
+          value: '{#MOUNT.DESTINATION}'
+      - uuid: 59ebde889748425e80a828991b7631a3
+        name: 'Container [{#CONTAINER.NAME}]: Mount [{#MOUNT.DESTINATION}] mode'
+        type: DEPENDENT
+        key: zt.podman.container.mount.mode[{#CONTAINER.ID},{#MOUNT.DESTINATION}]
+        value_type: CHAR
+        description: Container mount mode.
+        preprocessing:
+        - type: JSONPATH
+          parameters:
+          - $.data.mounts[?(@.destination=="{#MOUNT.DESTINATION}")].mode.first()
+          error_handler: DISCARD_VALUE
+        - type: DISCARD_UNCHANGED_HEARTBEAT
+          parameters:
+          - 12h
+        master_item:
+          key: web.page.get[http://{$ZT_CT_PODMAN.HOST}:{$ZT_CT_PODMAN.PORT}/v6.0.0/libpod/containers/{#CONTAINER.NAME}/json?placebo=item&mount={#MOUNT.DESTINATION}]
+        tags:
+        - tag: component
+          value: mount
+        - tag: container
+          value: '{#CONTAINER.NAME}'
+        - tag: mount
+          value: '{#MOUNT.DESTINATION}'
+      - uuid: b68204faaf57480f80663e1c655ee15a
+        name: 'Container [{#CONTAINER.NAME}]: Mount [{#MOUNT.DESTINATION}] propagation'
+        type: DEPENDENT
+        key: zt.podman.container.mount.propagation[{#CONTAINER.ID},{#MOUNT.DESTINATION}]
+        value_type: CHAR
+        description: Container mount propagation.
+        preprocessing:
+        - type: JSONPATH
+          parameters:
+          - $.data.mounts[?(@.destination=="{#MOUNT.DESTINATION}")].propagation.first()
+          error_handler: DISCARD_VALUE
+        - type: DISCARD_UNCHANGED_HEARTBEAT
+          parameters:
+          - 12h
+        master_item:
+          key: web.page.get[http://{$ZT_CT_PODMAN.HOST}:{$ZT_CT_PODMAN.PORT}/v6.0.0/libpod/containers/{#CONTAINER.NAME}/json?placebo=item&mount={#MOUNT.DESTINATION}]
+        tags:
+        - tag: component
+          value: mount
+        - tag: container
+          value: '{#CONTAINER.NAME}'
+        - tag: mount
+          value: '{#MOUNT.DESTINATION}'
+      - uuid: f7d3a58b1e8c46e991a3418bf76043d5
+        name: 'Container [{#CONTAINER.NAME}]: Mount [{#MOUNT.DESTINATION}] options'
+        type: DEPENDENT
+        key: zt.podman.container.mount.options[{#CONTAINER.ID},{#MOUNT.DESTINATION}]
+        value_type: CHAR
+        description: Container mount options.
+        preprocessing:
+        - type: JSONPATH
+          parameters:
+          - $.data.mounts[?(@.destination=="{#MOUNT.DESTINATION}")].options.first()
+          error_handler: DISCARD_VALUE
+        - type: DISCARD_UNCHANGED_HEARTBEAT
+          parameters:
+          - 12h
+        master_item:
+          key: web.page.get[http://{$ZT_CT_PODMAN.HOST}:{$ZT_CT_PODMAN.PORT}/v6.0.0/libpod/containers/{#CONTAINER.NAME}/json?placebo=item&mount={#MOUNT.DESTINATION}]
+        tags:
+        - tag: component
+          value: mount
+        - tag: container
+          value: '{#CONTAINER.NAME}'
+        - tag: mount
+          value: '{#MOUNT.DESTINATION}'
+      - uuid: 0ebb14ffe2fd493cab3c743db713e64d
+        name: 'Container [{#CONTAINER.NAME}]: Mount [{#MOUNT.DESTINATION}]: Get data'
+        type: ZABBIX_ACTIVE
+        key: web.page.get[http://{$ZT_CT_PODMAN.HOST}:{$ZT_CT_PODMAN.PORT}/v6.0.0/libpod/containers/{#CONTAINER.NAME}/json?placebo=item&mount={#MOUNT.DESTINATION}]
+        history: '0'
+        value_type: JSON
+        description: 'Raw data from Podman API: http://{$ZT_CT_PODMAN.HOST}:{$ZT_CT_PODMAN.PORT}/v6.0.0/libpod/containers/{#CONTAINER.NAME}/json?placebo=item&mount={#MOUNT.DESTINATION}.'
+        preprocessing:
+        - type: CHECK_NOT_SUPPORTED
+          parameters:
+          - '-1'
+          error_handler: CUSTOM_VALUE
+          error_handler_params: '{"error":"Podman API unreachable","data":null}'
+        - type: REGEX
+          parameters:
+          - ^([\s\S]*?)\r?\n\r?\n([\s\S]*)$
+          - \2
+          error_handler: CUSTOM_VALUE
+          error_handler_params: '{"error":"Podman API unreachable","data":null}'
+        - type: JAVASCRIPT
+          parameters:
+          - |
+            function g(o, p, d) {
+              var parts = p.split('.'), x = o;
+              for (var i = 0; i < parts.length; i++) {
+                if (x === null || typeof x !== 'object' || typeof x[parts[i]] === 'undefined') {
+                  return d;
+                }
+                x = x[parts[i]];
+              }
+              return x;
+            }
+            function arr(v) {
+              if (v === null || typeof v === 'undefined') { return []; }
+              return v;
+            }
+            function join(v) {
+              var a = arr(v), out = [];
+              for (var i = 0; i < a.length; i++) { out.push(String(a[i])); }
+              return out.join(',');
+            }
+
+            var output = {data: {}, error: ''};
+            try {
+              var data = JSON.parse(value);
+              if (data && data.error) { output.error = String(data.error); return JSON.stringify(output); }
+              var mounts = arr(g(data, 'Mounts', [])), mount_list = [];
+              for (var i = 0; i < mounts.length; i++) {
+                var m = mounts[i];
+                mount_list.push({
+                  destination: String(g(m, 'Destination', '')),
+                  source: String(g(m, 'Source', '')),
+                  type: String(g(m, 'Type', '')),
+                  rw: g(m, 'RW', false) ? 1 : 0,
+                  mode: String(g(m, 'Mode', '')),
+                  propagation: String(g(m, 'Propagation', '')),
+                  options: join(g(m, 'Options', []))
+                });
+              }
+              var pm = g(data, 'NetworkSettings.Ports', {}), port_strings = [];
+              for (var key in pm) {
+                if (pm.hasOwnProperty(key)) {
+                  var binds = arr(pm[key]);
+                  for (var j = 0; j < binds.length; j++) {
+                    port_strings.push(key + '->' + String(g(binds[j], 'HostIp', '')) + ':' + String(g(binds[j], 'HostPort', '')));
+                  }
+                }
+              }
+              output.data = {
+                name: String(g(data, 'Name', '')),
+                image: String(g(data, 'Config.Image', '')),
+                state: String(g(data, 'State.Status', '')),
+                health: String(g(data, 'State.Health.Status', '')),
+                health_failing: g(data, 'State.Health.FailingStreak', 0),
+                runtime: String(g(data, 'HostConfig.Runtime', '')),
+                restart_policy: String(g(data, 'HostConfig.RestartPolicy.Name', '')),
+                created: String(g(data, 'Created', '')),
+                started: String(g(data, 'State.StartedAt', '')),
+                finished: String(g(data, 'State.FinishedAt', '')),
+                ports: port_strings.join(','),
+                mounts: mount_list
+              };
+            }
+            catch (error) {
+              output.error = String(error);
+              Zabbix.log(3, '[ zt-ct-podman ] inspect: ' + output.error);
+            }
+            return JSON.stringify(output);
+        tags:
+        - tag: component
+          value: raw
+        - tag: container
+          value: '{#CONTAINER.NAME}'
+        - tag: mount
+          value: '{#MOUNT.DESTINATION}'
+      parent_discovery_rule:
+        key: zt.podman.containers.discovery
+      lld_macro_paths:
+      - lld_macro: '{#MOUNT.DESTINATION}'
+        path: $.destination
+      - lld_macro: '{#MOUNT.SOURCE}'
+        path: $.source
+      - lld_macro: '{#MOUNT.TYPE}'
+        path: $.type
+      - lld_macro: '{#MOUNT.RW}'
+        path: $.rw
+      preprocessing:
+      - type: REGEX
+        parameters:
+        - ^([\s\S]*?)\r?\n\r?\n([\s\S]*)$
+        - \2
+        error_handler: CUSTOM_VALUE
+        error_handler_params: '{"error":"Podman API unreachable","data":null}'
+      - type: JAVASCRIPT
+        parameters:
+        - |
+          function g(o, p, d) {
+            var parts = p.split('.'), x = o;
+            for (var i = 0; i < parts.length; i++) {
+              if (x === null || typeof x !== 'object' || typeof x[parts[i]] === 'undefined') {
+                return d;
+              }
+              x = x[parts[i]];
+            }
+            return x;
+          }
+          function arr(v) {
+            if (v === null || typeof v === 'undefined') { return []; }
+            return v;
+          }
+          function join(v) {
+            var a = arr(v), out = [];
+            for (var i = 0; i < a.length; i++) { out.push(String(a[i])); }
+            return out.join(',');
+          }
+
+          var output = {data: {}, error: ''};
+          try {
+            var data = JSON.parse(value);
+            if (data && data.error) { output.error = String(data.error); return JSON.stringify(output); }
+            var mounts = arr(g(data, 'Mounts', [])), mount_list = [];
+            for (var i = 0; i < mounts.length; i++) {
+              var m = mounts[i];
+              mount_list.push({
+                destination: String(g(m, 'Destination', '')),
+                source: String(g(m, 'Source', '')),
+                type: String(g(m, 'Type', '')),
+                rw: g(m, 'RW', false) ? 1 : 0,
+                mode: String(g(m, 'Mode', '')),
+                propagation: String(g(m, 'Propagation', '')),
+                options: join(g(m, 'Options', []))
+              });
+            }
+            var pm = g(data, 'NetworkSettings.Ports', {}), port_strings = [];
+            for (var key in pm) {
+              if (pm.hasOwnProperty(key)) {
+                var binds = arr(pm[key]);
+                for (var j = 0; j < binds.length; j++) {
+                  port_strings.push(key + '->' + String(g(binds[j], 'HostIp', '')) + ':' + String(g(binds[j], 'HostPort', '')));
+                }
+              }
+            }
+            output.data = {
+              name: String(g(data, 'Name', '')),
+              image: String(g(data, 'Config.Image', '')),
+              state: String(g(data, 'State.Status', '')),
+              health: String(g(data, 'State.Health.Status', '')),
+              health_failing: g(data, 'State.Health.FailingStreak', 0),
+              runtime: String(g(data, 'HostConfig.Runtime', '')),
+              restart_policy: String(g(data, 'HostConfig.RestartPolicy.Name', '')),
+              created: String(g(data, 'Created', '')),
+              started: String(g(data, 'State.StartedAt', '')),
+              finished: String(g(data, 'State.FinishedAt', '')),
+              ports: port_strings.join(','),
+              mounts: mount_list
+            };
+          }
+          catch (error) {
+            output.error = String(error);
+            Zabbix.log(3, '[ zt-ct-podman ] inspect: ' + output.error);
+          }
+          return JSON.stringify(output);
+    - uuid: 385bc2547f5142ccbb8e6fffb072d982
+      name: Pod discovery
+      type: DEPENDENT
+      key: zt.podman.pods.discovery
+      filter:
+        evaltype: AND
+        conditions:
+        - macro: '{#POD.NAME}'
+          value: '{$ZT_CT_PODMAN.POD.FILTER.NAME.MATCHES}'
+        - macro: '{#POD.NAME}'
+          value: '{$ZT_CT_PODMAN.POD.FILTER.NAME.NOT_MATCHES}'
+          operator: NOT_MATCHES_REGEX
+        - macro: '{#POD.STATUS}'
+          value: '{$ZT_CT_PODMAN.POD.FILTER.STATUS.MATCHES}'
+        - macro: '{#POD.STATUS}'
+          value: '{$ZT_CT_PODMAN.POD.FILTER.STATUS.NOT_MATCHES}'
+          operator: NOT_MATCHES_REGEX
+      description: Discovery of Podman pods.
+      item_prototypes:
+      - uuid: 18751e2ed734498580dda6daa91b7f6c
+        name: 'Pod [{#POD.NAME}]: Status code'
+        type: DEPENDENT
+        key: zt.podman.pod.status[{#POD.ID}]
+        value_type: UNSIGNED
+        description: 'Pod [{#POD.NAME}]: Status code'
+        preprocessing:
+        - type: JSONPATH
+          parameters:
+          - $.data.pods[?(@.id=='{#POD.ID}')].status.first()
+          error_handler: DISCARD_VALUE
+        - type: JAVASCRIPT
+          parameters:
+          - |2
+
+            var v = String(value).toLowerCase();
+            if (v === 'running') { return 1; }
+            if (v === 'created') { return 2; }
+            if (v === 'degraded') { return 3; }
+            if (v === 'stopped' || v === 'exited') { return 4; }
+            if (v === 'removing') { return 5; }
+            return 0;
+        - type: DISCARD_UNCHANGED_HEARTBEAT
+          parameters:
+          - 12h
+        master_item:
+          key: web.page.get[http://{$ZT_CT_PODMAN.HOST}:{$ZT_CT_PODMAN.PORT}/v6.0.0/libpod/pods/json]
+        tags:
+        - tag: component
+          value: pod
+        - tag: pod
+          value: '{#POD.NAME}'
+        trigger_prototypes:
+        - uuid: c5837a82424c4bc9b8c57c09aef34600
+          expression: last(/zt-ct-podman/zt.podman.pod.status[{#POD.ID}])<>{$ZT_CT_PODMAN.POD.NORMAL_STATUS:"{#POD.NAME}"}
+          name: 'ZT Podman: Pod [{#POD.NAME}]: abnormal status'
+          priority: WARNING
+          description: Pod status differs from the configured normal status.
+          tags:
+          - tag: scope
+            value: notice
+          opdata: 'Status code: {ITEM.LASTVALUE}'
+          dependencies:
+          - name: 'ZT Podman: API data collection failure'
+            expression: last(/zt-ct-podman/zt.podman.api.error)<>""
+      - uuid: 2f643ccadf1b415c8726809a0eec39d6
+        name: 'Pod [{#POD.NAME}]: Containers'
+        type: DEPENDENT
+        key: zt.podman.pod.containers[{#POD.ID}]
+        value_type: UNSIGNED
+        description: 'Pod [{#POD.NAME}]: Containers'
+        preprocessing:
+        - type: JSONPATH
+          parameters:
+          - $.data.pods[?(@.id=='{#POD.ID}')].containers.first()
+          error_handler: DISCARD_VALUE
+        - type: DISCARD_UNCHANGED_HEARTBEAT
+          parameters:
+          - 12h
+        master_item:
+          key: web.page.get[http://{$ZT_CT_PODMAN.HOST}:{$ZT_CT_PODMAN.PORT}/v6.0.0/libpod/pods/json]
+        tags:
+        - tag: component
+          value: pod
+        - tag: pod
+          value: '{#POD.NAME}'
+        units: count
+      - uuid: 6d5becf5830d4116b371fe8e7baae8d6
+        name: 'Pod [{#POD.NAME}]: Restarts'
+        type: DEPENDENT
+        key: zt.podman.pod.restarts[{#POD.ID}]
+        value_type: UNSIGNED
+        description: 'Pod [{#POD.NAME}]: Restarts'
+        preprocessing:
+        - type: JSONPATH
+          parameters:
+          - $.data.pods[?(@.id=='{#POD.ID}')].restart_total.first()
+          error_handler: DISCARD_VALUE
+        - type: DISCARD_UNCHANGED_HEARTBEAT
+          parameters:
+          - 12h
+        master_item:
+          key: web.page.get[http://{$ZT_CT_PODMAN.HOST}:{$ZT_CT_PODMAN.PORT}/v6.0.0/libpod/pods/json]
+        tags:
+        - tag: component
+          value: pod
+        - tag: pod
+          value: '{#POD.NAME}'
+        units: count
+      - uuid: 5daf14a10819405188b170fcbf1177c2
+        name: 'Pod [{#POD.NAME}]: Namespace'
+        type: DEPENDENT
+        key: zt.podman.pod.namespace[{#POD.ID}]
+        value_type: CHAR
+        description: 'Pod [{#POD.NAME}]: Namespace'
+        preprocessing:
+        - type: JSONPATH
+          parameters:
+          - $.data.pods[?(@.id=='{#POD.ID}')].namespace.first()
+          error_handler: DISCARD_VALUE
+        - type: DISCARD_UNCHANGED_HEARTBEAT
+          parameters:
+          - 12h
+        master_item:
+          key: web.page.get[http://{$ZT_CT_PODMAN.HOST}:{$ZT_CT_PODMAN.PORT}/v6.0.0/libpod/pods/json]
+        tags:
+        - tag: component
+          value: pod
+        - tag: pod
+          value: '{#POD.NAME}'
+      - uuid: d560d50212a14b568107e9838fb74702
+        name: 'Pod [{#POD.NAME}]: Networks'
+        type: DEPENDENT
+        key: zt.podman.pod.networks[{#POD.ID}]
+        value_type: CHAR
+        description: 'Pod [{#POD.NAME}]: Networks'
+        preprocessing:
+        - type: JSONPATH
+          parameters:
+          - $.data.pods[?(@.id=='{#POD.ID}')].networks.first()
+          error_handler: DISCARD_VALUE
+        - type: DISCARD_UNCHANGED_HEARTBEAT
+          parameters:
+          - 12h
+        master_item:
+          key: web.page.get[http://{$ZT_CT_PODMAN.HOST}:{$ZT_CT_PODMAN.PORT}/v6.0.0/libpod/pods/json]
+        tags:
+        - tag: component
+          value: pod
+        - tag: pod
+          value: '{#POD.NAME}'
+      - uuid: d3851df801b74e8c8e0d852b4f5d0ec0
+        name: 'Pod [{#POD.NAME}]: Container names'
+        type: DEPENDENT
+        key: zt.podman.pod.container_names[{#POD.ID}]
+        value_type: CHAR
+        description: 'Pod [{#POD.NAME}]: Container names'
+        preprocessing:
+        - type: JSONPATH
+          parameters:
+          - $.data.pods[?(@.id=='{#POD.ID}')].container_names.first()
+          error_handler: DISCARD_VALUE
+        - type: DISCARD_UNCHANGED_HEARTBEAT
+          parameters:
+          - 12h
+        master_item:
+          key: web.page.get[http://{$ZT_CT_PODMAN.HOST}:{$ZT_CT_PODMAN.PORT}/v6.0.0/libpod/pods/json]
+        tags:
+        - tag: component
+          value: pod
+        - tag: pod
+          value: '{#POD.NAME}'
+      master_item:
+        key: web.page.get[http://{$ZT_CT_PODMAN.HOST}:{$ZT_CT_PODMAN.PORT}/v6.0.0/libpod/pods/json]
+      lld_macro_paths:
+      - lld_macro: '{#POD.ID}'
+        path: $.id
+      - lld_macro: '{#POD.NAME}'
+        path: $.name
+      - lld_macro: '{#POD.STATUS}'
+        path: $.status
+      - lld_macro: '{#POD.NAMESPACE}'
+        path: $.namespace
+      preprocessing:
+      - type: JSONPATH
+        parameters:
+        - $.data.pods
+        error_handler: CUSTOM_VALUE
+        error_handler_params: '[]'
+    macros:
+    - macro: '{$ZT_CT_PODMAN.HOST}'
+      value: 127.0.0.1
+      description: Host where the Podman API service listens.
+    - macro: '{$ZT_CT_PODMAN.PORT}'
+      value: '8088'
+      description: Port of the Podman API service for this context.
+    - macro: '{$ZT_CT_PODMAN.CONTAINER.FILTER.NAME.MATCHES}'
+      value: .*
+      description: Include containers by name.
+    - macro: '{$ZT_CT_PODMAN.CONTAINER.FILTER.NAME.NOT_MATCHES}'
+      value: CHANGE_IF_NEEDED
+      description: Exclude containers by name.
+    - macro: '{$ZT_CT_PODMAN.CONTAINER.FILTER.IMAGE.MATCHES}'
+      value: .*
+      description: Include containers by image.
+    - macro: '{$ZT_CT_PODMAN.CONTAINER.FILTER.IMAGE.NOT_MATCHES}'
+      value: CHANGE_IF_NEEDED
+      description: Exclude containers by image.
+    - macro: '{$ZT_CT_PODMAN.CONTAINER.FILTER.STATE.MATCHES}'
+      value: .*
+      description: Include containers by state.
+    - macro: '{$ZT_CT_PODMAN.CONTAINER.FILTER.STATE.NOT_MATCHES}'
+      value: CHANGE_IF_NEEDED
+      description: Exclude containers by state.
+    - macro: '{$ZT_CT_PODMAN.CONTAINER.FILTER.POD.MATCHES}'
+      value: .*
+      description: Include containers by pod name.
+    - macro: '{$ZT_CT_PODMAN.CONTAINER.FILTER.POD.NOT_MATCHES}'
+      value: CHANGE_IF_NEEDED
+      description: Exclude containers by pod name.
+    - macro: '{$ZT_CT_PODMAN.CONTAINER.NORMAL_STATE}'
+      value: running
+      description: Expected container state; supports context macro.
+    - macro: '{$ZT_CT_PODMAN.CONTAINER.CPU.HIGH}'
+      value: '80'
+      description: High CPU threshold in percent; supports context macro.
+    - macro: '{$ZT_CT_PODMAN.CONTAINER.MEMORY.HIGH}'
+      value: '80'
+      description: High memory threshold in percent; supports context macro.
+    - macro: '{$ZT_CT_PODMAN.CONTAINER.RESTART.ALERT}'
+      value: '1'
+      description: Enable restart trigger; supports context macro.
+    - macro: '{$ZT_CT_PODMAN.CONTAINER.HEALTH.ALERT_ON_STARTING}'
+      value: '0'
+      description: Alert while healthcheck is starting; supports context macro.
+    - macro: '{$ZT_CT_PODMAN.POD.FILTER.NAME.MATCHES}'
+      value: .*
+      description: Include pods by name.
+    - macro: '{$ZT_CT_PODMAN.POD.FILTER.NAME.NOT_MATCHES}'
+      value: CHANGE_IF_NEEDED
+      description: Exclude pods by name.
+    - macro: '{$ZT_CT_PODMAN.POD.FILTER.STATUS.MATCHES}'
+      value: .*
+      description: Include pods by status.
+    - macro: '{$ZT_CT_PODMAN.POD.FILTER.STATUS.NOT_MATCHES}'
+      value: CHANGE_IF_NEEDED
+      description: Exclude pods by status.
+    - macro: '{$ZT_CT_PODMAN.POD.NORMAL_STATUS}'
+      value: '1'
+      description: Expected pod status code (1=Running); supports context macro.
+    - macro: '{$ZT_CT_PODMAN.MOUNT.FILTER.DESTINATION.MATCHES}'
+      value: .*
+      description: Include mounts by destination.
+    - macro: '{$ZT_CT_PODMAN.MOUNT.FILTER.DESTINATION.NOT_MATCHES}'
+      value: CHANGE_IF_NEEDED
+      description: Exclude mounts by destination.
+    - macro: '{$ZT_CT_PODMAN.MOUNT.FILTER.TYPE.MATCHES}'
+      value: .*
+      description: Include mounts by type.
+    - macro: '{$ZT_CT_PODMAN.MOUNT.FILTER.TYPE.NOT_MATCHES}'
+      value: CHANGE_IF_NEEDED
+      description: Exclude mounts by type.
+    - macro: '{$ZT_CT_PODMAN.NETWORK.FILTER.INTERFACE.MATCHES}'
+      value: .*
+      description: Include network interfaces by name.
+    - macro: '{$ZT_CT_PODMAN.NETWORK.FILTER.INTERFACE.NOT_MATCHES}'
+      value: CHANGE_IF_NEEDED
+      description: Exclude network interfaces by name.
+    - macro: '{$ZT_CT_PODMAN.HOST.CPU.HIGH}'
+      value: '80'
+      description: High host CPU utilization in percent.
+    - macro: '{$ZT_CT_PODMAN.HOST.MEMORY.HIGH}'
+      value: '80'
+      description: High host memory utilization in percent.
+    tags:
+    - tag: zt
+      value: template
+    - tag: family
+      value: zt-ct
+    - tag: technology
+      value: podman

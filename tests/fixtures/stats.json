@@ -1,0 +1,165 @@
+{
+  "Stats": [
+    {
+      "ContainerID": "bc16548e58a3e68bb88673ac92b24f9716976223d34aab1fbbd641ce015ce840",
+      "AvgCPU": 0.7841028201201803,
+      "MemUsage": 28205056,
+      "MemLimit": 8058413056,
+      "MemPerc": 0.35000757350108214,
+      "PIDs": 11,
+      "UpTime": 86362376000,
+      "BlockInput": 40960,
+      "BlockOutput": 101637120,
+      "Network": {
+        "eth0": {
+          "RxBytes": 38920244,
+          "RxDropped": 0,
+          "RxErrors": 0,
+          "RxPackets": 380246,
+          "TxBytes": 41351802,
+          "TxDropped": 0,
+          "TxErrors": 0,
+          "TxPackets": 380018
+        }
+      }
+    },
+    {
+      "ContainerID": "71ddee0667da2101d76cb8897b885abc75cc82450a91c0ba9a0d750e75b76c3a",
+      "AvgCPU": 0.2369792985380017,
+      "MemUsage": 156229632,
+      "MemLimit": 8058413056,
+      "MemPerc": 1.9387146192968743,
+      "PIDs": 15,
+      "UpTime": 26026224000,
+      "BlockInput": 5513216,
+      "BlockOutput": 1147987968,
+      "Network": {
+        "eth0": {
+          "RxBytes": 185675653,
+          "RxDropped": 0,
+          "RxErrors": 0,
+          "RxPackets": 155543,
+          "TxBytes": 17998334,
+          "TxDropped": 0,
+          "TxErrors": 0,
+          "TxPackets": 147578
+        }
+      }
+    },
+    {
+      "ContainerID": "5cc54b8f803f322f9e395c76f4d5835b12e19996bdb36414aa9ac24a80552e37",
+      "AvgCPU": 9.577183912154021,
+      "MemUsage": 1520222208,
+      "MemLimit": 8058413056,
+      "MemPerc": 18.86503207809754,
+      "PIDs": 235,
+      "UpTime": 1048548045000,
+      "BlockInput": 70991872,
+      "BlockOutput": 4381734912,
+      "Network": {
+        "eth0": {
+          "RxBytes": 23907874,
+          "RxDropped": 0,
+          "RxErrors": 0,
+          "RxPackets": 106994,
+          "TxBytes": 22082931,
+          "TxDropped": 0,
+          "TxErrors": 0,
+          "TxPackets": 86866
+        }
+      }
+    },
+    {
+      "ContainerID": "bb234615aa242d37eb15338e1fb17b5ac9d7e366bdd4b227417e24523c119151",
+      "AvgCPU": 2.836851543396316,
+      "MemUsage": 264036352,
+      "MemLimit": 8058413056,
+      "MemPerc": 3.27653038092169,
+      "PIDs": 48,
+      "UpTime": 308633365000,
+      "BlockInput": 4186112,
+      "BlockOutput": 1409634304,
+      "Network": {
+        "eth0": {
+          "RxBytes": 191241871,
+          "RxDropped": 0,
+          "RxErrors": 0,
+          "RxPackets": 1284932,
+          "TxBytes": 2108718340,
+          "TxDropped": 0,
+          "TxErrors": 0,
+          "TxPackets": 1214425
+        }
+      }
+    },
+    {
+      "ContainerID": "72e09347ffa37346c7c7c25a8876f8fa41f1e4999d9c5cef4b4d5bf60072a5d7",
+      "AvgCPU": 0.21996951744624468,
+      "MemUsage": 152698880,
+      "MemLimit": 8058413056,
+      "MemPerc": 1.8949001365263352,
+      "PIDs": 15,
+      "UpTime": 23815091000,
+      "BlockInput": 352256,
+      "BlockOutput": 1112561152,
+      "Network": {
+        "eth0": {
+          "RxBytes": 176037236,
+          "RxDropped": 0,
+          "RxErrors": 0,
+          "RxPackets": 155475,
+          "TxBytes": 17963197,
+          "TxDropped": 0,
+          "TxErrors": 0,
+          "TxPackets": 147273
+        }
+      }
+    },
+    {
+      "ContainerID": "08167f14fecdb31d0fedc51aa06c79df3b6674f35a5fc117487c62c0b615e897",
+      "AvgCPU": 0.0015247189193620286,
+      "MemUsage": 1015808,
+      "MemLimit": 8058413056,
+      "MemPerc": 0.012605558848136564,
+      "PIDs": 1,
+      "UpTime": 5599000,
+      "BlockInput": 1662976,
+      "BlockOutput": 0,
+      "Network": {
+        "eth0": {
+          "RxBytes": 2006,
+          "RxDropped": 0,
+          "RxErrors": 0,
+          "RxPackets": 25,
+          "TxBytes": 978,
+          "TxDropped": 0,
+          "TxErrors": 0,
+          "TxPackets": 13
+        }
+      }
+    },
+    {
+      "ContainerID": "ab9247856448413d50eb67abf9fb8321ee9f1a79135b6ba89c4e1a5272657d25",
+      "AvgCPU": 0.04109964373125479,
+      "MemUsage": 212992,
+      "MemLimit": 8058413056,
+      "MemPerc": 0.002643101048802828,
+      "PIDs": 1,
+      "UpTime": 150082000,
+      "BlockInput": 0,
+      "BlockOutput": 0,
+      "Network": {
+        "eth0": {
+          "RxBytes": 2006,
+          "RxDropped": 0,
+          "RxErrors": 0,
+          "RxPackets": 25,
+          "TxBytes": 978,
+          "TxDropped": 0,
+          "TxErrors": 0,
+          "TxPackets": 13
+        }
+      }
+    }
+  ]
+}

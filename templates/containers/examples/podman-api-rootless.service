@@ -1,0 +1,23 @@
+[Unit]
+Description=Podman REST API (rootless) for ZT zt-ct-podman
+Documentation=https://docs.podman.io/en/latest/_static/api.html
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/podman system service --time=0 tcp:127.0.0.1:8089
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=default.target
+
+# Instalação (como usuário sem privilégios):
+#   mkdir -p ~/.config/systemd/user
+#   install -m 0644 podman-api-rootless.service ~/.config/systemd/user/zt-podman-api.service
+#   loginctl enable-linger "$USER"
+#   systemctl --user daemon-reload
+#   systemctl --user enable --now zt-podman-api
+#   curl -fsS http://127.0.0.1:8089/v6.0.0/libpod/_ping
+#
+# Use uma porta diferente do contexto rootful e ajuste
+# {$ZT_CT_PODMAN.PORT} no host lógico correspondente.
