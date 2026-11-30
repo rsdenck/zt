@@ -14,7 +14,7 @@ import yaml
 
 TEMPLATE = "zt-ct-podman"
 NAMESPACE = uuid.UUID("6ba7b810-9dad-11d1-80b4-00c04fd430c8")
-GROUP = "ZT/Containers"
+GROUP = "ztg-container/podman"
 BASE = "http://{$ZT_CT_PODMAN.HOST}:{$ZT_CT_PODMAN.PORT}/v6.0.0/libpod"
 
 

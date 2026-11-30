@@ -5,6 +5,7 @@
 | Nível | Comando | Objetivo |
 | --- | --- | --- |
 | Estático | `python3 -m unittest discover -s tests -v` | estrutura do export, UUIDs, macros, keys e fixtures reais |
+| Estático (Linux) | `python3 -m unittest tests/test_zt_os_linux.py -v` | estrutura do template `zt-os-linux`, UUIDs, macros e contrato `linux.inventory.v1.0.0` |
 | Item nativo | `zabbix_agent2 -t 'web.page.get[...]'` | confirmar que o agente acessa a API no host |
 | Importação | `configuration.import` via API Zabbix 8 | confirmar que o YAML é aceito sem erros |
 | Coleta | itens/LLD no frontend | confirmar dados e discovery |
@@ -25,6 +26,17 @@ python3 -m unittest discover -s tests -v
 ```
 
 Fixtures em `tests/fixtures/` foram capturadas de Podman 5.8.2 e contêm: containers em pod, portas publicadas, mounts, healthcheck, pods, stats de rede/block I/O e `/system/df`.
+
+### 1.1. Teste estático do zt-os-linux
+
+O teste do template Linux é independente e pode ser executado isoladamente, sem depender da sequência de execução de outros testes nem da presença prévia de fixtures do Podman:
+
+```bash
+cd zt
+python3 -m unittest tests/test_zt_os_linux.py -v
+```
+
+Ele valida a estrutura do export `templates/os/zt-os-linux.yaml`, os UUIDs, as macros e o contrato ativo `linux.inventory.v1.0.0`. Quando todos os arquivos de teste estiverem presentes, `python3 -m unittest discover -s tests -v` executa esse teste junto com os demais.
 
 ## 2. Teste de item nativo
 

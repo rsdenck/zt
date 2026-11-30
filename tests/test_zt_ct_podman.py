@@ -61,6 +61,13 @@ class TemplateStructureTests(unittest.TestCase):
         self.assertEqual(self.template["template"], "zt-ct-podman")
         self.assertTrue(self.template["name"])
 
+    def test_canonical_template_group(self) -> None:
+        expected = "ztg-container/podman"
+        groups = [entry["name"] for entry in self.export["zabbix_export"]["template_groups"]]
+        self.assertIn(expected, groups)
+        self.assertNotIn("ZT/Containers", groups)
+        self.assertEqual([entry["name"] for entry in self.template["groups"]], [expected])
+
     def test_all_uuids_are_unique_and_valid(self) -> None:
         uuids: list[str] = []
 

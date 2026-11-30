@@ -1,8 +1,10 @@
-# zt-ct-podman — containers e pods Podman
+# zt-ct-podman: containers e pods Podman
 
 Template Zabbix para monitorar **containers e pods Podman** a partir do host, usando a API REST nativa do Podman e **active checks** do Zabbix Agent 2 (`web.page.get`). Não é necessário instalar agente Zabbix dentro dos containers.
 
-Arquivo canônico: [`zt-ct-podman.yaml`](zt-ct-podman.yaml). Gerado por [`tools/generate_zt_ct_podman.py`](../../tools/generate_zt_ct_podman.py) — não edite UUIDs manualmente.
+Arquivo canônico: [`zt-ct-podman.yaml`](zt-ct-podman.yaml). Gerado por [`tools/generate_zt_ct_podman.py`](../../tools/generate_zt_ct_podman.py). Não edite UUIDs manualmente.
+
+Grupo canônico: `ztg-container/podman` (grupo raiz `ztg-container`, subgrupo `podman`), conforme [`docs/standards/naming.md`](../../docs/standards/naming.md). Nome do template: `zt-ct-podman`.
 
 ## Propósito e escopo
 
@@ -21,6 +23,8 @@ Monitorar, por contexto Podman (rootful ou rootless):
 ## Limites de responsabilidade
 
 Este template **não instrumenta aplicações** e **não substitui o OTEX**. Ele apenas traduz campos já expostos pela API do Podman em itens/triggers Zabbix. Para telemetria de aplicação, use OTEX + APM/OTLP.
+
+O exporter correspondente é `otex-podman`, com contrato ativo `podman.inventory.v2.0.0`, publicado no OTEX em `docs/TELEMETRY-CONTRACT.md`. O canal padrão deste template continua sendo a API nativa do Podman via Agent 2, sem exigir o exporter. Não há coleta duplicada: cada métrica tem uma única fonte por instância do template. O mapa completo de correspondências está em [`docs/standards/template-catalog.md`](../../docs/standards/template-catalog.md).
 
 ## Compatibilidade
 
@@ -159,19 +163,19 @@ Macros com suporte contextual podem ser sobrescritas por container/pod, por exem
 
 ### Regras de descoberta
 
-- `zt.podman.containers.discovery` — containers, inclusive parados;
-- `zt.podman.container.networks.discovery[{#CONTAINER.ID}]` — interfaces de rede;
-- `web.page.get[.../containers/{#CONTAINER.NAME}/json?placebo=mounts]` — mounts (LLD ativo filho);
-- `zt.podman.pods.discovery` — pods.
+- `zt.podman.containers.discovery`: containers, inclusive parados;
+- `zt.podman.container.networks.discovery[{#CONTAINER.ID}]`: interfaces de rede;
+- `web.page.get[.../containers/{#CONTAINER.NAME}/json?placebo=mounts]`: mounts (LLD ativo filho);
+- `zt.podman.pods.discovery`: pods.
 
 ### Famílias de itens dependentes
 
-- `zt.podman.container.*` — estado, imagem, pod, portas, restarts, CPU, memória, processos, uptime, block I/O, health;
-- `zt.podman.container.network.*` — RX/TX bytes/pacotes/erros/drops e taxas;
-- `zt.podman.container.mount.*` — detalhes de montagem;
-- `zt.podman.pod.*` — status, containers, restarts, namespace, redes;
-- `zt.podman.host.*`, `zt.podman.containers.*`, `zt.podman.images.*` — visão do host;
-- `zt.podman.api.error` — erro de coleta da API.
+- `zt.podman.container.*`: estado, imagem, pod, portas, restarts, CPU, memória, processos, uptime, block I/O, health;
+- `zt.podman.container.network.*`: RX/TX bytes/pacotes/erros/drops e taxas;
+- `zt.podman.container.mount.*`: detalhes de montagem;
+- `zt.podman.pod.*`: status, containers, restarts, namespace, redes;
+- `zt.podman.host.*`, `zt.podman.containers.*`, `zt.podman.images.*`: visão do host;
+- `zt.podman.api.error`: erro de coleta da API.
 
 ## Triggers
 

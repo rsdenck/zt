@@ -2,7 +2,7 @@ zabbix_export:
   version: '8.0'
   template_groups:
   - uuid: 2eaa959fdcc54c228a0a95acfc44d8db
-    name: ZT/Containers
+    name: ztg-container/podman
   templates:
   - uuid: 9d3417d669a34bdaa91116856a9df1ed
     template: zt-ct-podman
@@ -10,7 +10,7 @@ zabbix_export:
     description: Observabilidade de containers e pods Podman via API REST nativa e Zabbix Agent/Agent
       2. Gerado por tools/generate_zt_ct_podman.py; nao editar UUIDs manualmente.
     groups:
-    - name: ZT/Containers
+    - name: ztg-container/podman
     items:
     - uuid: 899751ee18f34d06a417575d3effb020
       name: Get data [Info]
