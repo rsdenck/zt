@@ -1,0 +1,329 @@
+zabbix_export:
+  version: '8.0'
+  date: '2026-11-30T00:00:00Z'
+  groups:
+    - name: ztg-container/podman
+  templates:
+    - name: zt-container-podman
+      description: |
+        Template Zabbix para monitoramento de containers Podman via agente OTEX.
+        
+        Tecnologia: Podman
+        Agente OTEX correspondente: otex-podman
+        Método de coleta: HTTP Agent - consulta endpoints /metrics e /discovery/containers
+        
+        Requisitos:
+        - otex-podman instalado e em execução no host
+        - Porta 9595 acessível pelo Zabbix Server/Proxy
+        - Zabbix 8.0+
+      groups:
+        - name: ztg-container/podman
+      items:
+        - name: 'Container: state'
+          type: 'HTTP agent'
+          key: 'container.state[{#CONTAINER.ID}]'
+          value_type: 'float'
+          units: ''
+          delay: '30s'
+          history: '7d'
+          trends: '30d'
+          tags:
+            - tag: 'technology'
+              value: 'podman'
+            - tag: 'component'
+              value: 'container'
+          preprocessing:
+            - type: 'jsonpath'
+              parameters:
+                - '$.[?(@.container_id=="{#CONTAINER.ID}")].container.state'
+              error_handler: 'discard_value'
+        - name: 'Container: CPU percent'
+          type: 'HTTP agent'
+          key: 'container.cpu.percent[{#CONTAINER.ID}]'
+          value_type: 'float'
+          units: '%'
+          delay: '30s'
+          history: '7d'
+          trends: '30d'
+          tags:
+            - tag: 'technology'
+              value: 'podman'
+            - tag: 'component'
+              value: 'container'
+          preprocessing:
+            - type: 'jsonpath'
+              parameters:
+                - '$.[?(@.container_id=="{#CONTAINER.ID}")].container.cpu.percent'
+              error_handler: 'discard_value'
+        - name: 'Container: Memory usage'
+          type: 'HTTP agent'
+          key: 'container.memory.usage[{#CONTAINER.ID}]'
+          value_type: 'float'
+          units: 'B'
+          delay: '30s'
+          history: '7d'
+          trends: '30d'
+          tags:
+            - tag: 'technology'
+              value: 'podman'
+            - tag: 'component'
+              value: 'container'
+          preprocessing:
+            - type: 'jsonpath'
+              parameters:
+                - '$.[?(@.container_id=="{#CONTAINER.ID}")].container.memory.usage'
+              error_handler: 'discard_value'
+        - name: 'Container: Memory percent'
+          type: 'HTTP agent'
+          key: 'container.memory.percent[{#CONTAINER.ID}]'
+          value_type: 'float'
+          units: '%'
+          delay: '30s'
+          history: '7d'
+          trends: '30d'
+          tags:
+            - tag: 'technology'
+              value: 'podman'
+            - tag: 'component'
+              value: 'container'
+          preprocessing:
+            - type: 'jsonpath'
+              parameters:
+                - '$.[?(@.container_id=="{#CONTAINER.ID}")].container.memory.percent'
+              error_handler: 'discard_value'
+        - name: 'Container: Restart count'
+          type: 'HTTP agent'
+          key: 'container.restart.count[{#CONTAINER.ID}]'
+          value_type: 'float'
+          units: ''
+          delay: '60s'
+          history: '7d'
+          trends: '30d'
+          tags:
+            - tag: 'technology'
+              value: 'podman'
+            - tag: 'component'
+              value: 'container'
+          preprocessing:
+            - type: 'jsonpath'
+              parameters:
+                - '$.[?(@.container_id=="{#CONTAINER.ID}")].container.restart.count'
+              error_handler: 'discard_value'
+        - name: 'Container: Uptime'
+          type: 'HTTP agent'
+          key: 'container.uptime[{#CONTAINER.ID}]'
+          value_type: 'float'
+          units: 's'
+          delay: '60s'
+          history: '7d'
+          trends: '30d'
+          tags:
+            - tag: 'technology'
+              value: 'podman'
+            - tag: 'component'
+              value: 'container'
+          preprocessing:
+            - type: 'jsonpath'
+              parameters:
+                - '$.[?(@.container_id=="{#CONTAINER.ID}")].container.uptime'
+              error_handler: 'discard_value'
+        - name: 'Container: Network RX bytes'
+          type: 'HTTP agent'
+          key: 'container.network.rx.bytes[{#CONTAINER.ID}]'
+          value_type: 'float'
+          units: 'B'
+          delay: '30s'
+          history: '7d'
+          trends: '30d'
+          tags:
+            - tag: 'technology'
+              value: 'podman'
+            - tag: 'component'
+              value: 'container'
+          preprocessing:
+            - type: 'jsonpath'
+              parameters:
+                - '$.[?(@.container_id=="{#CONTAINER.ID}")].container.network.rx.bytes'
+              error_handler: 'discard_value'
+        - name: 'Container: Network TX bytes'
+          type: 'HTTP agent'
+          key: 'container.network.tx.bytes[{#CONTAINER.ID}]'
+          value_type: 'float'
+          units: 'B'
+          delay: '30s'
+          history: '7d'
+          trends: '30d'
+          tags:
+            - tag: 'technology'
+              value: 'podman'
+            - tag: 'component'
+              value: 'container'
+          preprocessing:
+            - type: 'jsonpath'
+              parameters:
+                - '$.[?(@.container_id=="{#CONTAINER.ID}")].container.network.tx.bytes'
+              error_handler: 'discard_value'
+        - name: 'Container: LLD discovery'
+          type: 'HTTP agent'
+          key: 'podman.container.discovery'
+          value_type: 'text'
+          units: ''
+          delay: '60s'
+          history: '1h'
+          trends: '0s'
+          tags:
+            - tag: 'technology'
+              value: 'podman'
+            - tag: 'component'
+              value: 'discovery'
+      discovery_rules:
+        - name: 'Podman containers discovery'
+          type: 'HTTP agent'
+          key: 'podman.container.discovery'
+          delay: '60s'
+          lifetime: '30d'
+          description: 'Descoberta dinâmica de containers Podman via endpoint /discovery/containers'
+          filter: ''
+          item_prototypes:
+            - name: 'Container: state'
+              type: 'HTTP agent'
+              key: 'container.state[{#CONTAINER.ID}]'
+              value_type: 'float'
+              units: ''
+              delay: '30s'
+              history: '7d'
+              trends: '30d'
+              preprocessing:
+                - type: 'jsonpath'
+                  parameters:
+                    - '$.[?(@.container_id=="{#CONTAINER.ID}")].container.state'
+                  error_handler: 'discard_value'
+            - name: 'Container: CPU percent'
+              type: 'HTTP agent'
+              key: 'container.cpu.percent[{#CONTAINER.ID}]'
+              value_type: 'float'
+              units: '%'
+              delay: '30s'
+              history: '7d'
+              trends: '30d'
+              preprocessing:
+                - type: 'jsonpath'
+                  parameters:
+                    - '$.[?(@.container_id=="{#CONTAINER.ID}")].container.cpu.percent'
+                  error_handler: 'discard_value'
+            - name: 'Container: Memory usage'
+              type: 'HTTP agent'
+              key: 'container.memory.usage[{#CONTAINER.ID}]'
+              value_type: 'float'
+              units: 'B'
+              delay: '30s'
+              history: '7d'
+              trends: '30d'
+              preprocessing:
+                - type: 'jsonpath'
+                  parameters:
+                    - '$.[?(@.container_id=="{#CONTAINER.ID}")].container.memory.usage'
+                  error_handler: 'discard_value'
+            - name: 'Container: Memory percent'
+              type: 'HTTP agent'
+              key: 'container.memory.percent[{#CONTAINER.ID}]'
+              value_type: 'float'
+              units: '%'
+              delay: '30s'
+              history: '7d'
+              trends: '30d'
+              preprocessing:
+                - type: 'jsonpath'
+                  parameters:
+                    - '$.[?(@.container_id=="{#CONTAINER.ID}")].container.memory.percent'
+                  error_handler: 'discard_value'
+            - name: 'Container: Restart count'
+              type: 'HTTP agent'
+              key: 'container.restart.count[{#CONTAINER.ID}]'
+              value_type: 'float'
+              units: ''
+              delay: '60s'
+              history: '7d'
+              trends: '30d'
+              preprocessing:
+                - type: 'jsonpath'
+                  parameters:
+                    - '$.[?(@.container_id=="{#CONTAINER.ID}")].container.restart.count'
+                  error_handler: 'discard_value'
+            - name: 'Container: Uptime'
+              type: 'HTTP agent'
+              key: 'container.uptime[{#CONTAINER.ID}]'
+              value_type: 'float'
+              units: 's'
+              delay: '60s'
+              history: '7d'
+              trends: '30d'
+              preprocessing:
+                - type: 'jsonpath'
+                  parameters:
+                    - '$.[?(@.container_id=="{#CONTAINER.ID}")].container.uptime'
+                  error_handler: 'discard_value'
+            - name: 'Container: Network RX bytes'
+              type: 'HTTP agent'
+              key: 'container.network.rx.bytes[{#CONTAINER.ID}]'
+              value_type: 'float'
+              units: 'B'
+              delay: '30s'
+              history: '7d'
+              trends: '30d'
+              preprocessing:
+                - type: 'jsonpath'
+                  parameters:
+                    - '$.[?(@.container_id=="{#CONTAINER.ID}")].container.network.rx.bytes'
+                  error_handler: 'discard_value'
+            - name: 'Container: Network TX bytes'
+              type: 'HTTP agent'
+              key: 'container.network.tx.bytes[{#CONTAINER.ID}]'
+              value_type: 'float'
+              units: 'B'
+              delay: '30s'
+              history: '7d'
+              trends: '30d'
+              preprocessing:
+                - type: 'jsonpath'
+                  parameters:
+                    - '$.[?(@.container_id=="{#CONTAINER.ID}")].container.network.tx.bytes'
+                  error_handler: 'discard_value'
+          trigger_prototypes:
+            - name: 'Container {#CONTAINER.NAME} está parado'
+              expression: 'last(/zt-container-podman/container.state[{#CONTAINER.ID}])=0'
+              priority: 'high'
+              description: 'O container {#CONTAINER.NAME} não está em execução'
+              tags:
+                - tag: 'severity'
+                  value: 'high'
+                - tag: 'technology'
+                  value: 'podman'
+            - name: 'Container {#CONTAINER.NAME} CPU acima de 90%'
+              expression: 'last(/zt-container-podman/container.cpu.percent[{#CONTAINER.ID}])>90'
+              priority: 'warning'
+              description: 'O container {#CONTAINER.NAME} está usando mais de 90% de CPU'
+              tags:
+                - tag: 'severity'
+                  value: 'warning'
+                - tag: 'technology'
+                  value: 'podman'
+            - name: 'Container {#CONTAINER.NAME} memória acima de 90%'
+              expression: 'last(/zt-container-podman/container.memory.percent[{#CONTAINER.ID}])>90'
+              priority: 'warning'
+              description: 'O container {#CONTAINER.NAME} está usando mais de 90% de memória'
+              tags:
+                - tag: 'severity'
+                  value: 'warning'
+                - tag: 'technology'
+                  value: 'podman'
+      macros:
+        - name: '{$OTLP.FREQUENCY:metrics}'
+          value: '30s'
+          description: 'Frequência de coleta de métricas'
+        - name: '{$OTLP.FREQUENCY:logs}'
+          value: '30s'
+          description: 'Frequência de coleta de logs'
+        - name: '{$OTLP.FREQUENCY:histogram}'
+          value: '60s'
+          description: 'Frequência de coleta de histogramas'
