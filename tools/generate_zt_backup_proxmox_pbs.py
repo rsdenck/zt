@@ -9,8 +9,12 @@ OTEX proxmox_pbs.inventory.v1.0.0 e documentado como canal alternativo opcional.
 
 from __future__ import annotations
 
+import sys
 import uuid
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from zbx8_compat import normalize_export
 
 TEMPLATE = "zt-backup-proxmox-pbs"
 NAMESPACE = uuid.UUID("6ba7b810-9dad-11d1-80b4-00c04fd430c8")
@@ -963,7 +967,7 @@ def build_macros() -> list[dict]:
 
 
 def build() -> dict:
-    return {
+    return normalize_export({
         "zabbix_export": {
             "version": "8.0",
             "template_groups": [{"uuid": uid("group"), "name": GROUP}],
@@ -985,7 +989,7 @@ def build() -> dict:
                 "tags": default_tags(),
             }],
         }
-    }
+    })
 
 
 def generate_yaml() -> str:

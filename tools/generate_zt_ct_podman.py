@@ -7,10 +7,14 @@ no Zabbix. Este script não altera arquivos fora do repositório ZT.
 
 from __future__ import annotations
 
+import sys
 import uuid
 from pathlib import Path
 
 import yaml
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from zbx8_compat import normalize_export
 
 TEMPLATE = "zt-ct-podman"
 NAMESPACE = uuid.UUID("6ba7b810-9dad-11d1-80b4-00c04fd430c8")
@@ -845,7 +849,7 @@ return JSON.stringify(output);
             if "triggers" in prototype:
                 prototype["trigger_prototypes"] = prototype.pop("triggers")
 
-    return {
+    return normalize_export({
         "zabbix_export": {
             "version": "8.0",
             "template_groups": [{"uuid": uid("group"), "name": GROUP}],
@@ -868,7 +872,7 @@ return JSON.stringify(output);
                 ],
             }],
         }
-    }
+    })
 
 
 def main() -> None:

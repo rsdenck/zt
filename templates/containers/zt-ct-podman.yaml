@@ -7,8 +7,9 @@ zabbix_export:
   - uuid: 9d3417d669a34bdaa91116856a9df1ed
     template: zt-ct-podman
     name: Podman containers and pods by Zabbix Agent 2 (active)
-    description: Observabilidade de containers e pods Podman via API REST nativa e Zabbix Agent/Agent
-      2. Gerado por tools/generate_zt_ct_podman.py; nao editar UUIDs manualmente.
+    description: 'Observabilidade de containers e pods Podman via API REST nativa e Zabbix Agent/Agent
+      2. Gerado por tools/generate_zt_ct_podman.py; nao editar UUIDs manualmente. | rsdenck | provider/autor:
+      rsdenck/zt'
     groups:
     - name: ztg-container/podman
     items:
@@ -2548,6 +2549,12 @@ zabbix_export:
     - macro: '{$ZT_CT_PODMAN.HOST.MEMORY.HIGH}'
       value: '80'
       description: High host memory utilization in percent.
+    - macro: '{$CHANNEL.OTEX.ZABBIX}'
+      value: '1'
+      description: Habilita itens/LLDs alimentados pelo Zabbix sender do OTEX.
+    - macro: '{$TRAPPER.ALLOWED_HOSTS}'
+      value: ''
+      description: Origens autorizadas a enviar traps OTEX; sobrescrever no host.
     tags:
     - tag: zt
       value: template
@@ -2555,3 +2562,6 @@ zabbix_export:
       value: zt-ct
     - tag: technology
       value: podman
+    vendor:
+      name: rsdenck/zt
+      version: 1.0.0

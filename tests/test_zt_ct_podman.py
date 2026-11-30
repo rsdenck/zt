@@ -60,6 +60,8 @@ class TemplateStructureTests(unittest.TestCase):
         self.assertEqual(self.export["zabbix_export"]["version"], "8.0")
         self.assertEqual(self.template["template"], "zt-ct-podman")
         self.assertTrue(self.template["name"])
+        self.assertEqual(self.template["vendor"]["name"], "rsdenck/zt")
+        self.assertIn("rsdenck | provider/autor: rsdenck/zt", self.template["description"])
 
     def test_canonical_template_group(self) -> None:
         expected = "ztg-container/podman"

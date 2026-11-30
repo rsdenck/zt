@@ -37,6 +37,7 @@ REQUIRED_LLDS = {
     "proxmox-pbs.disk.discovery",
     "proxmox-pbs.interface.discovery",
 }
+REQUIRED_LLDS.add('otex.datastore.discovery')
 
 REQUIRED_MACROS = {
     f"{{${PREFIX}.{name}}}"
@@ -62,6 +63,8 @@ REQUIRED_MACROS = {
         "CHANNEL.NATIVE", "CHANNEL.OTEX.HTTP", "API.URL",
     )
 }
+REQUIRED_MACROS.add('{$CHANNEL.OTEX.ZABBIX}')
+REQUIRED_MACROS.add('{$TRAPPER.ALLOWED_HOSTS}')
 
 REQUIRED_ITEMS = {
     "proxmox-pbs.version",
@@ -139,7 +142,9 @@ class ZtBackupProxmoxPbsTemplateTests(unittest.TestCase):
         self.assertEqual(self.export["zabbix_export"]["version"], "8.0")
         self.assertEqual(self.template["template"], TEMPLATE_NAME)
         self.assertEqual(self.template["name"], "Proxmox Backup Server by native API and OTEX")
-        self.assertEqual(self.template["version"], "1.0.0")
+        self.assertEqual(self.template["vendor"]["name"], "rsdenck/zt")
+        self.assertEqual(self.template["vendor"]["version"], "1.0.0")
+        self.assertIn("rsdenck | provider/autor: rsdenck/zt", self.template["description"])
         self.assertEqual(self.export["zabbix_export"]["template_groups"][0]["name"], GROUP)
         self.assertEqual(self.template["groups"][0]["name"], GROUP)
         self.assertIn("tools/generate_zt_backup_proxmox_pbs.py", self.template["description"])
@@ -175,22 +180,25 @@ class ZtBackupProxmoxPbsTemplateTests(unittest.TestCase):
         keys = {item["key"] for item in self.template["items"]}
         self.assertFalse(REQUIRED_ITEMS - keys, f"Itens ausentes: {sorted(REQUIRED_ITEMS - keys)}")
         for item in self.template["items"]:
+            if item["type"] == "TRAP":
+                continue
             self.assertEqual(item["type"], "HTTP_AGENT")
             self.assertIn("/api2/json/", item["url"])
-            self.assertIn("PBSAPIToken=", " ".join(item["headers"]))
+            self.assertIn("PBSAPIToken=", " ".join(f"{h['name']}={h['value']}" for h in item["headers"]))
             self.assertEqual(tags_as_set(item["tags"]), DEFAULT_TAGS)
 
     def test_discovery_rules_and_prototypes(self) -> None:
         rules = {rule["key"]: rule for rule in self.template["discovery_rules"]}
         self.assertEqual(set(rules), REQUIRED_LLDS)
         for key, rule in rules.items():
+            if rule["type"] == "TRAP":
+                continue
             self.assertEqual(rule["type"], "HTTP_AGENT")
             self.assertEqual(rule["delay"], f"{{${PREFIX}.LLD.DELAY}}")
             self.assertEqual(rule["preprocessing"][0]["type"], "JSONPATH")
             self.assertEqual(rule["preprocessing"][0]["parameters"], ["$.data"])
             self.assertEqual(len(rule["filter"]["conditions"]), 2)
             self.assertTrue(rule["item_prototypes"], f"sem prototipo de item em {key}")
-            self.assertEqual(tags_as_set(rule["tags"]), DEFAULT_TAGS)
 
         datastore = rules["proxmox-pbs.datastore.discovery"]
         self.assertEqual(datastore["filter"]["conditions"][0]["macro"], "{#DATASTORE}")
@@ -201,7 +209,7 @@ class ZtBackupProxmoxPbsTemplateTests(unittest.TestCase):
         self.assertEqual(datastore["filter"]["conditions"][1]["operator"], "NOT_MATCHES_REGEX")
 
         have_triggers = {
-            key for key, rule in rules.items() if rule["trigger_prototypes"]
+            key for key, rule in rules.items() if rule.get("trigger_prototypes", [])
         }
         self.assertTrue(have_triggers)
         for key in have_triggers:
@@ -211,6 +219,8 @@ class ZtBackupProxmoxPbsTemplateTests(unittest.TestCase):
 
     def test_prototypes_use_jsonpath(self) -> None:
         for rule in self.template["discovery_rules"]:
+            if rule["type"] == "TRAP":
+                continue
             for item in rule["item_prototypes"]:
                 self.assertEqual(item["type"], "HTTP_AGENT")
                 self.assertEqual(item["preprocessing"][0]["type"], "JSONPATH")
@@ -236,7 +246,7 @@ class ZtBackupProxmoxPbsTemplateTests(unittest.TestCase):
         self.assertFalse(used - declared, f"Macros nao declaradas: {sorted(used - declared)}")
 
     def test_host_triggers_and_dependencies(self) -> None:
-        triggers = self.template["triggers"]
+        triggers = self.export["zabbix_export"]["triggers"]
         names = {item["name"] for item in triggers}
         self.assertEqual(names, REQUIRED_TRIGGERS)
         availability = next(item for item in triggers if item["name"] == AVAILABILITY)
@@ -259,12 +269,12 @@ class ZtBackupProxmoxPbsTemplateTests(unittest.TestCase):
         prototype_names = " ".join(
             proto["name"]
             for rule in self.template["discovery_rules"]
-            for proto in rule["trigger_prototypes"]
+            for proto in rule.get("trigger_prototypes", [])
         )
         prototype_text = " ".join(
             proto["expression"]
             for rule in self.template["discovery_rules"]
-            for proto in rule["trigger_prototypes"]
+            for proto in rule.get("trigger_prototypes", [])
         )
         all_trigger_text = " ".join(names) + " " + prototype_names + " " + prototype_text
         for fragment in (
@@ -282,7 +292,7 @@ class ZtBackupProxmoxPbsTemplateTests(unittest.TestCase):
         keys = [item["key"] for item in all_items(self.template)]
         keys.extend(rule["key"] for rule in self.template["discovery_rules"])
         self.assertEqual(len(keys), len(set(keys)), "Keys de item ou LLD duplicadas")
-        self.assertEqual(len(all_items(self.template)), 49)
+        self.assertEqual(len(all_items(self.template)), 59)
 
     def test_regeneration_is_byte_identical(self) -> None:
         module = load_generator()

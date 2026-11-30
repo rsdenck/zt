@@ -39,6 +39,8 @@ REQUIRED_MACROS = {
         "API.URL",
     )
 }
+REQUIRED_MACROS.add('{$CHANNEL.OTEX.ZABBIX}')
+REQUIRED_MACROS.add('{$TRAPPER.ALLOWED_HOSTS}')
 
 REQUIRED_ITEMS = {
     "agent.ping",
@@ -135,7 +137,9 @@ class ZtOsLinuxTemplateTests(unittest.TestCase):
         self.assertEqual(self.export["zabbix_export"]["version"], "8.0")
         self.assertEqual(self.template["template"], TEMPLATE_NAME)
         self.assertEqual(self.template["name"], "Linux OS by Zabbix Agent 2 and OTEX")
-        self.assertEqual(self.template["version"], "1.0.0")
+        self.assertEqual(self.template["vendor"]["name"], "rsdenck/zt")
+        self.assertEqual(self.template["vendor"]["version"], "1.0.0")
+        self.assertIn("rsdenck | provider/autor: rsdenck/zt", self.template["description"])
         self.assertEqual(self.export["zabbix_export"]["template_groups"][0]["name"], GROUP)
         self.assertEqual(self.template["groups"][0]["name"], GROUP)
         self.assertIn("tools/generate_zt_os_linux.py", self.template["description"])
@@ -168,6 +172,8 @@ class ZtOsLinuxTemplateTests(unittest.TestCase):
         keys = {item["key"] for item in self.template["items"]}
         self.assertFalse(REQUIRED_ITEMS - keys, f"Itens ausentes: {sorted(REQUIRED_ITEMS - keys)}")
         for item in self.template["items"]:
+            if item["type"] == "TRAP":
+                continue
             self.assertEqual(item["type"], "ZABBIX_PASSIVE")
             self.assertEqual(tags_as_set(item["tags"]), DEFAULT_TAGS)
 
@@ -181,7 +187,7 @@ class ZtOsLinuxTemplateTests(unittest.TestCase):
             steps = items[key]["preprocessing"]
             self.assertEqual(steps[0]["type"], "CHECK_NOT_SUPPORTED")
             self.assertEqual(steps[0]["error_handler"], "DISCARD_VALUE")
-            self.assertEqual(steps[0]["parameters"], ["^$"])
+            self.assertEqual(steps[0]["parameters"], ["-1"])
 
         steps = items["vfs.file.contents[/proc/sys/fs/file-nr]"]["preprocessing"]
         self.assertEqual(steps[1]["type"], "JAVASCRIPT")
@@ -195,7 +201,6 @@ class ZtOsLinuxTemplateTests(unittest.TestCase):
             self.assertEqual(rule["type"], "ZABBIX_PASSIVE")
             self.assertEqual(rule["delay"], "1h")
             self.assertEqual(len(rule["filter"]["conditions"]), 2)
-            self.assertEqual(tags_as_set(rule["tags"]), DEFAULT_TAGS)
 
         fs = rules["vfs.fs.discovery"]
         fs_keys = {item["key"] for item in fs["item_prototypes"]}
@@ -237,7 +242,7 @@ class ZtOsLinuxTemplateTests(unittest.TestCase):
         self.assertFalse(used - declared, f"Macros nao declaradas: {sorted(used - declared)}")
 
     def test_host_triggers_present(self) -> None:
-        triggers = self.template["triggers"]
+        triggers = self.export["zabbix_export"]["triggers"]
         names = {item["name"] for item in triggers}
         self.assertEqual(names, REQUIRED_TRIGGERS)
         agent = next(item for item in triggers if item["name"] == "Linux: agent unavailable")

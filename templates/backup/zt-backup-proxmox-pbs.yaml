@@ -7,8 +7,7 @@ zabbix_export:
   - uuid: 'bf5d3b25f82e434b8496e570c502a120'
     template: 'zt-backup-proxmox-pbs'
     name: 'Proxmox Backup Server by native API and OTEX'
-    description: 'Observabilidade do Proxmox Backup Server via API REST nativa com HTTP Agent e JSONPath. Gerado por tools/generate_zt_backup_proxmox_pbs.py; nao editar UUIDs manualmente.'
-    version: '1.0.0'
+    description: 'Observabilidade do Proxmox Backup Server via API REST nativa com HTTP Agent e JSONPath. Gerado por tools/generate_zt_backup_proxmox_pbs.py; nao editar UUIDs manualmente. | rsdenck | provider/autor: rsdenck/zt'
     groups:
     - name: 'ztg-backup/proxmox'
     items:
@@ -19,11 +18,11 @@ zabbix_export:
       url: '{$ZT_BACKUP_PROXMOX_PBS.SCHEME}://{$ZT_BACKUP_PROXMOX_PBS.HOST}:{$ZT_BACKUP_PROXMOX_PBS.PORT}/api2/json/version'
       request_method: 'GET'
       headers:
-      - 'Authorization: PBSAPIToken={$ZT_BACKUP_PROXMOX_PBS.TOKEN}'
-      - 'Accept: application/json'
+      - name: 'Authorization: PBSAPIToken'
+        value: '{$ZT_BACKUP_PROXMOX_PBS.TOKEN}'
       timeout: '{$ZT_BACKUP_PROXMOX_PBS.TIMEOUT}'
-      verify_peer: false
-      verify_host: false
+      verify_peer: 'NO'
+      verify_host: 'NO'
       history: '7d'
       value_type: 'CHAR'
       description: 'Versao da API do Proxmox Backup Server. Tambem serve como sinal de disponibilidade.'
@@ -47,11 +46,11 @@ zabbix_export:
       url: '{$ZT_BACKUP_PROXMOX_PBS.SCHEME}://{$ZT_BACKUP_PROXMOX_PBS.HOST}:{$ZT_BACKUP_PROXMOX_PBS.PORT}/api2/json/version'
       request_method: 'GET'
       headers:
-      - 'Authorization: PBSAPIToken={$ZT_BACKUP_PROXMOX_PBS.TOKEN}'
-      - 'Accept: application/json'
+      - name: 'Authorization: PBSAPIToken'
+        value: '{$ZT_BACKUP_PROXMOX_PBS.TOKEN}'
       timeout: '{$ZT_BACKUP_PROXMOX_PBS.TIMEOUT}'
-      verify_peer: false
-      verify_host: false
+      verify_peer: 'NO'
+      verify_host: 'NO'
       history: '7d'
       value_type: 'UNSIGNED'
       description: 'Valor 1 quando a API responde com uma versao.'
@@ -78,11 +77,11 @@ zabbix_export:
       url: '{$ZT_BACKUP_PROXMOX_PBS.SCHEME}://{$ZT_BACKUP_PROXMOX_PBS.HOST}:{$ZT_BACKUP_PROXMOX_PBS.PORT}/api2/json/nodes'
       request_method: 'GET'
       headers:
-      - 'Authorization: PBSAPIToken={$ZT_BACKUP_PROXMOX_PBS.TOKEN}'
-      - 'Accept: application/json'
+      - name: 'Authorization: PBSAPIToken'
+        value: '{$ZT_BACKUP_PROXMOX_PBS.TOKEN}'
       timeout: '{$ZT_BACKUP_PROXMOX_PBS.TIMEOUT}'
-      verify_peer: false
-      verify_host: false
+      verify_peer: 'NO'
+      verify_host: 'NO'
       history: '7d'
       value_type: 'FLOAT'
       description: 'Utilizacao media de CPU entre os nos do servidor PBS.'
@@ -115,11 +114,11 @@ zabbix_export:
       url: '{$ZT_BACKUP_PROXMOX_PBS.SCHEME}://{$ZT_BACKUP_PROXMOX_PBS.HOST}:{$ZT_BACKUP_PROXMOX_PBS.PORT}/api2/json/nodes'
       request_method: 'GET'
       headers:
-      - 'Authorization: PBSAPIToken={$ZT_BACKUP_PROXMOX_PBS.TOKEN}'
-      - 'Accept: application/json'
+      - name: 'Authorization: PBSAPIToken'
+        value: '{$ZT_BACKUP_PROXMOX_PBS.TOKEN}'
       timeout: '{$ZT_BACKUP_PROXMOX_PBS.TIMEOUT}'
-      verify_peer: false
-      verify_host: false
+      verify_peer: 'NO'
+      verify_host: 'NO'
       history: '7d'
       value_type: 'FLOAT'
       description: 'Utilizacao de memoria agregada dos nos do servidor PBS.'
@@ -156,11 +155,11 @@ zabbix_export:
       url: '{$ZT_BACKUP_PROXMOX_PBS.SCHEME}://{$ZT_BACKUP_PROXMOX_PBS.HOST}:{$ZT_BACKUP_PROXMOX_PBS.PORT}/api2/json/status/datastore-usage'
       request_method: 'GET'
       headers:
-      - 'Authorization: PBSAPIToken={$ZT_BACKUP_PROXMOX_PBS.TOKEN}'
-      - 'Accept: application/json'
+      - name: 'Authorization: PBSAPIToken'
+        value: '{$ZT_BACKUP_PROXMOX_PBS.TOKEN}'
       timeout: '{$ZT_BACKUP_PROXMOX_PBS.TIMEOUT}'
-      verify_peer: false
-      verify_host: false
+      verify_peer: 'NO'
+      verify_host: 'NO'
       history: '7d'
       value_type: 'UNSIGNED'
       description: 'Capacidade total agregada dos datastores.'
@@ -193,11 +192,11 @@ zabbix_export:
       url: '{$ZT_BACKUP_PROXMOX_PBS.SCHEME}://{$ZT_BACKUP_PROXMOX_PBS.HOST}:{$ZT_BACKUP_PROXMOX_PBS.PORT}/api2/json/status/datastore-usage'
       request_method: 'GET'
       headers:
-      - 'Authorization: PBSAPIToken={$ZT_BACKUP_PROXMOX_PBS.TOKEN}'
-      - 'Accept: application/json'
+      - name: 'Authorization: PBSAPIToken'
+        value: '{$ZT_BACKUP_PROXMOX_PBS.TOKEN}'
       timeout: '{$ZT_BACKUP_PROXMOX_PBS.TIMEOUT}'
-      verify_peer: false
-      verify_host: false
+      verify_peer: 'NO'
+      verify_host: 'NO'
       history: '7d'
       value_type: 'UNSIGNED'
       description: 'Capacidade usada agregada dos datastores.'
@@ -230,11 +229,11 @@ zabbix_export:
       url: '{$ZT_BACKUP_PROXMOX_PBS.SCHEME}://{$ZT_BACKUP_PROXMOX_PBS.HOST}:{$ZT_BACKUP_PROXMOX_PBS.PORT}/api2/json/tasks'
       request_method: 'GET'
       headers:
-      - 'Authorization: PBSAPIToken={$ZT_BACKUP_PROXMOX_PBS.TOKEN}'
-      - 'Accept: application/json'
+      - name: 'Authorization: PBSAPIToken'
+        value: '{$ZT_BACKUP_PROXMOX_PBS.TOKEN}'
       timeout: '{$ZT_BACKUP_PROXMOX_PBS.TIMEOUT}'
-      verify_peer: false
-      verify_host: false
+      verify_peer: 'NO'
+      verify_host: 'NO'
       history: '7d'
       value_type: 'UNSIGNED'
       description: 'Quantidade de tarefas recentes encerradas com erro.'
@@ -270,11 +269,11 @@ zabbix_export:
       url: '{$ZT_BACKUP_PROXMOX_PBS.SCHEME}://{$ZT_BACKUP_PROXMOX_PBS.HOST}:{$ZT_BACKUP_PROXMOX_PBS.PORT}/api2/json/tasks'
       request_method: 'GET'
       headers:
-      - 'Authorization: PBSAPIToken={$ZT_BACKUP_PROXMOX_PBS.TOKEN}'
-      - 'Accept: application/json'
+      - name: 'Authorization: PBSAPIToken'
+        value: '{$ZT_BACKUP_PROXMOX_PBS.TOKEN}'
       timeout: '{$ZT_BACKUP_PROXMOX_PBS.TIMEOUT}'
-      verify_peer: false
-      verify_host: false
+      verify_peer: 'NO'
+      verify_host: 'NO'
       history: '7d'
       value_type: 'UNSIGNED'
       description: 'Quantidade de tarefas de garbage collection encerradas com erro.'
@@ -312,11 +311,11 @@ zabbix_export:
       url: '{$ZT_BACKUP_PROXMOX_PBS.SCHEME}://{$ZT_BACKUP_PROXMOX_PBS.HOST}:{$ZT_BACKUP_PROXMOX_PBS.PORT}/api2/json/config/verify'
       request_method: 'GET'
       headers:
-      - 'Authorization: PBSAPIToken={$ZT_BACKUP_PROXMOX_PBS.TOKEN}'
-      - 'Accept: application/json'
+      - name: 'Authorization: PBSAPIToken'
+        value: '{$ZT_BACKUP_PROXMOX_PBS.TOKEN}'
       timeout: '{$ZT_BACKUP_PROXMOX_PBS.TIMEOUT}'
-      verify_peer: false
-      verify_host: false
+      verify_peer: 'NO'
+      verify_host: 'NO'
       history: '7d'
       value_type: 'UNSIGNED'
       description: 'Quantidade de verify jobs com ultimo estado diferente de ok.'
@@ -352,11 +351,11 @@ zabbix_export:
       url: '{$ZT_BACKUP_PROXMOX_PBS.SCHEME}://{$ZT_BACKUP_PROXMOX_PBS.HOST}:{$ZT_BACKUP_PROXMOX_PBS.PORT}/api2/json/config/sync'
       request_method: 'GET'
       headers:
-      - 'Authorization: PBSAPIToken={$ZT_BACKUP_PROXMOX_PBS.TOKEN}'
-      - 'Accept: application/json'
+      - name: 'Authorization: PBSAPIToken'
+        value: '{$ZT_BACKUP_PROXMOX_PBS.TOKEN}'
       timeout: '{$ZT_BACKUP_PROXMOX_PBS.TIMEOUT}'
-      verify_peer: false
-      verify_host: false
+      verify_peer: 'NO'
+      verify_host: 'NO'
       history: '7d'
       value_type: 'UNSIGNED'
       description: 'Quantidade de sync jobs com ultimo estado diferente de ok.'
@@ -392,11 +391,11 @@ zabbix_export:
       url: '{$ZT_BACKUP_PROXMOX_PBS.SCHEME}://{$ZT_BACKUP_PROXMOX_PBS.HOST}:{$ZT_BACKUP_PROXMOX_PBS.PORT}/api2/json/config/remote'
       request_method: 'GET'
       headers:
-      - 'Authorization: PBSAPIToken={$ZT_BACKUP_PROXMOX_PBS.TOKEN}'
-      - 'Accept: application/json'
+      - name: 'Authorization: PBSAPIToken'
+        value: '{$ZT_BACKUP_PROXMOX_PBS.TOKEN}'
       timeout: '{$ZT_BACKUP_PROXMOX_PBS.TIMEOUT}'
-      verify_peer: false
-      verify_host: false
+      verify_peer: 'NO'
+      verify_host: 'NO'
       history: '7d'
       value_type: 'UNSIGNED'
       description: 'Quantidade de remotes configurados.'
@@ -427,11 +426,11 @@ zabbix_export:
       url: '{$ZT_BACKUP_PROXMOX_PBS.SCHEME}://{$ZT_BACKUP_PROXMOX_PBS.HOST}:{$ZT_BACKUP_PROXMOX_PBS.PORT}/api2/json/config/tape/media'
       request_method: 'GET'
       headers:
-      - 'Authorization: PBSAPIToken={$ZT_BACKUP_PROXMOX_PBS.TOKEN}'
-      - 'Accept: application/json'
+      - name: 'Authorization: PBSAPIToken'
+        value: '{$ZT_BACKUP_PROXMOX_PBS.TOKEN}'
       timeout: '{$ZT_BACKUP_PROXMOX_PBS.TIMEOUT}'
-      verify_peer: false
-      verify_host: false
+      verify_peer: 'NO'
+      verify_host: 'NO'
       history: '7d'
       value_type: 'UNSIGNED'
       description: 'Quantidade de midias de fita configuradas.'
@@ -462,11 +461,11 @@ zabbix_export:
       url: '{$ZT_BACKUP_PROXMOX_PBS.SCHEME}://{$ZT_BACKUP_PROXMOX_PBS.HOST}:{$ZT_BACKUP_PROXMOX_PBS.PORT}/api2/json/admin/datastore/{$ZT_BACKUP_PROXMOX_PBS.DATASTORE}/groups'
       request_method: 'GET'
       headers:
-      - 'Authorization: PBSAPIToken={$ZT_BACKUP_PROXMOX_PBS.TOKEN}'
-      - 'Accept: application/json'
+      - name: 'Authorization: PBSAPIToken'
+        value: '{$ZT_BACKUP_PROXMOX_PBS.TOKEN}'
       timeout: '{$ZT_BACKUP_PROXMOX_PBS.TIMEOUT}'
-      verify_peer: false
-      verify_host: false
+      verify_peer: 'NO'
+      verify_host: 'NO'
       history: '7d'
       value_type: 'UNSIGNED'
       description: 'Timestamp do backup mais recente entre os grupos do datastore configurado.'
@@ -484,6 +483,84 @@ zabbix_export:
         value: 'native+otex'
       - tag: 'otex.contract'
         value: 'proxmox_pbs.inventory.v1.0.0'
+    - uuid: '15ecc81519ab4275981b02d12a003c1b'
+      name: 'OTEX PBS: API disponível'
+      type: 'TRAP'
+      key: 'otex.server.api_available[server]'
+      value_type: 'FLOAT'
+      units: ''
+      description: 'Metrica OTEX otex.server.api_available[server].'
+      allowed_hosts: '{$TRAPPER.ALLOWED_HOSTS}'
+      tags:
+      - tag: 'source'
+        value: 'otex'
+      - tag: 'contract'
+        value: 'otex'
+    - uuid: 'b46efd32eb0c45769fd50651ba7240a8'
+      name: 'OTEX PBS: falhas de coleta'
+      type: 'TRAP'
+      key: 'otex.server.collector_failures[server]'
+      value_type: 'FLOAT'
+      units: ''
+      description: 'Metrica OTEX otex.server.collector_failures[server].'
+      allowed_hosts: '{$TRAPPER.ALLOWED_HOSTS}'
+      tags:
+      - tag: 'source'
+        value: 'otex'
+      - tag: 'contract'
+        value: 'otex'
+    - uuid: '9e8b0da7fe4b4566899763a4566a6858'
+      name: 'OTEX PBS: versão'
+      type: 'TRAP'
+      key: 'otex.server.pbs_version[server]'
+      value_type: 'CHAR'
+      units: ''
+      description: 'Metrica OTEX otex.server.pbs_version[server].'
+      allowed_hosts: '{$TRAPPER.ALLOWED_HOSTS}'
+      tags:
+      - tag: 'source'
+        value: 'otex'
+      - tag: 'contract'
+        value: 'otex'
+    - uuid: '4ca95cdce934429483e4ac581e6282ff'
+      name: 'OTEX PBS: release'
+      type: 'TRAP'
+      key: 'otex.server.pbs_release[server]'
+      value_type: 'CHAR'
+      units: ''
+      description: 'Metrica OTEX otex.server.pbs_release[server].'
+      allowed_hosts: '{$TRAPPER.ALLOWED_HOSTS}'
+      tags:
+      - tag: 'source'
+        value: 'otex'
+      - tag: 'contract'
+        value: 'otex'
+    - uuid: '8d79b07cdb0840c88c3c62004b862b02'
+      name: 'OTEX PBS: armazenamento usado'
+      type: 'TRAP'
+      key: 'otex.server.datastore_usage_used_bytes[server]'
+      value_type: 'FLOAT'
+      units: 'B'
+      description: 'Metrica OTEX otex.server.datastore_usage_used_bytes[server].'
+      allowed_hosts: '{$TRAPPER.ALLOWED_HOSTS}'
+      tags:
+      - tag: 'source'
+        value: 'otex'
+      - tag: 'contract'
+        value: 'otex'
+    - uuid: 'f58138fee1644e74bc66b34218addec1'
+      name: 'OTEX PBS: armazenamento disponível'
+      type: 'TRAP'
+      key: 'otex.server.datastore_usage_available_bytes[server]'
+      value_type: 'FLOAT'
+      units: 'B'
+      description: 'Metrica OTEX otex.server.datastore_usage_available_bytes[server].'
+      allowed_hosts: '{$TRAPPER.ALLOWED_HOSTS}'
+      tags:
+      - tag: 'source'
+        value: 'otex'
+      - tag: 'contract'
+        value: 'otex'
     discovery_rules:
     - uuid: '3ba2ad8d17b04968aed2a05083b3c31c'
       name: 'Datastore discovery'
@@ -492,12 +569,12 @@ zabbix_export:
       url: '{$ZT_BACKUP_PROXMOX_PBS.SCHEME}://{$ZT_BACKUP_PROXMOX_PBS.HOST}:{$ZT_BACKUP_PROXMOX_PBS.PORT}/api2/json/status/datastore-usage'
       request_method: 'GET'
       headers:
-      - 'Authorization: PBSAPIToken={$ZT_BACKUP_PROXMOX_PBS.TOKEN}'
-      - 'Accept: application/json'
+      - name: 'Authorization: PBSAPIToken'
+        value: '{$ZT_BACKUP_PROXMOX_PBS.TOKEN}'
       timeout: '{$ZT_BACKUP_PROXMOX_PBS.TIMEOUT}'
       delay: '{$ZT_BACKUP_PROXMOX_PBS.LLD.DELAY}'
-      verify_peer: false
-      verify_host: false
+      verify_peer: 'NO'
+      verify_host: 'NO'
       filter:
         evaltype: 'AND'
         conditions:
@@ -519,11 +596,11 @@ zabbix_export:
         url: '{$ZT_BACKUP_PROXMOX_PBS.SCHEME}://{$ZT_BACKUP_PROXMOX_PBS.HOST}:{$ZT_BACKUP_PROXMOX_PBS.PORT}/api2/json/status/datastore-usage'
         request_method: 'GET'
         headers:
-        - 'Authorization: PBSAPIToken={$ZT_BACKUP_PROXMOX_PBS.TOKEN}'
-        - 'Accept: application/json'
+        - name: 'Authorization: PBSAPIToken'
+          value: '{$ZT_BACKUP_PROXMOX_PBS.TOKEN}'
         timeout: '{$ZT_BACKUP_PROXMOX_PBS.TIMEOUT}'
-        verify_peer: false
-        verify_host: false
+        verify_peer: 'NO'
+        verify_host: 'NO'
         history: '7d'
         value_type: 'UNSIGNED'
         description: 'Capacidade usada do datastore.'
@@ -548,11 +625,11 @@ zabbix_export:
         url: '{$ZT_BACKUP_PROXMOX_PBS.SCHEME}://{$ZT_BACKUP_PROXMOX_PBS.HOST}:{$ZT_BACKUP_PROXMOX_PBS.PORT}/api2/json/status/datastore-usage'
         request_method: 'GET'
         headers:
-        - 'Authorization: PBSAPIToken={$ZT_BACKUP_PROXMOX_PBS.TOKEN}'
-        - 'Accept: application/json'
+        - name: 'Authorization: PBSAPIToken'
+          value: '{$ZT_BACKUP_PROXMOX_PBS.TOKEN}'
         timeout: '{$ZT_BACKUP_PROXMOX_PBS.TIMEOUT}'
-        verify_peer: false
-        verify_host: false
+        verify_peer: 'NO'
+        verify_host: 'NO'
         history: '7d'
         value_type: 'UNSIGNED'
         description: 'Capacidade total do datastore.'
@@ -577,11 +654,11 @@ zabbix_export:
         url: '{$ZT_BACKUP_PROXMOX_PBS.SCHEME}://{$ZT_BACKUP_PROXMOX_PBS.HOST}:{$ZT_BACKUP_PROXMOX_PBS.PORT}/api2/json/status/datastore-usage'
         request_method: 'GET'
         headers:
-        - 'Authorization: PBSAPIToken={$ZT_BACKUP_PROXMOX_PBS.TOKEN}'
-        - 'Accept: application/json'
+        - name: 'Authorization: PBSAPIToken'
+          value: '{$ZT_BACKUP_PROXMOX_PBS.TOKEN}'
         timeout: '{$ZT_BACKUP_PROXMOX_PBS.TIMEOUT}'
-        verify_peer: false
-        verify_host: false
+        verify_peer: 'NO'
+        verify_host: 'NO'
         history: '7d'
         value_type: 'UNSIGNED'
         description: 'Capacidade disponivel do datastore.'
@@ -617,15 +694,6 @@ zabbix_export:
         dependencies:
         - name: 'Proxmox PBS: API unavailable'
           expression: 'nodata(/zt-backup-proxmox-pbs/proxmox-pbs.version,5m)=1'
-      tags:
-      - tag: 'component'
-        value: 'backup'
-      - tag: 'class'
-        value: 'backup'
-      - tag: 'source'
-        value: 'native+otex'
-      - tag: 'otex.contract'
-        value: 'proxmox_pbs.inventory.v1.0.0'
     - uuid: '132707c60adb4a9cba423ac779dd91f7'
       name: 'Namespace discovery'
       type: 'HTTP_AGENT'
@@ -633,12 +701,12 @@ zabbix_export:
       url: '{$ZT_BACKUP_PROXMOX_PBS.SCHEME}://{$ZT_BACKUP_PROXMOX_PBS.HOST}:{$ZT_BACKUP_PROXMOX_PBS.PORT}/api2/json/admin/datastore/{$ZT_BACKUP_PROXMOX_PBS.DATASTORE}/namespace'
       request_method: 'GET'
       headers:
-      - 'Authorization: PBSAPIToken={$ZT_BACKUP_PROXMOX_PBS.TOKEN}'
-      - 'Accept: application/json'
+      - name: 'Authorization: PBSAPIToken'
+        value: '{$ZT_BACKUP_PROXMOX_PBS.TOKEN}'
       timeout: '{$ZT_BACKUP_PROXMOX_PBS.TIMEOUT}'
       delay: '{$ZT_BACKUP_PROXMOX_PBS.LLD.DELAY}'
-      verify_peer: false
-      verify_host: false
+      verify_peer: 'NO'
+      verify_host: 'NO'
       filter:
         evaltype: 'AND'
         conditions:
@@ -660,11 +728,11 @@ zabbix_export:
         url: '{$ZT_BACKUP_PROXMOX_PBS.SCHEME}://{$ZT_BACKUP_PROXMOX_PBS.HOST}:{$ZT_BACKUP_PROXMOX_PBS.PORT}/api2/json/admin/datastore/{$ZT_BACKUP_PROXMOX_PBS.DATASTORE}/namespace'
         request_method: 'GET'
         headers:
-        - 'Authorization: PBSAPIToken={$ZT_BACKUP_PROXMOX_PBS.TOKEN}'
-        - 'Accept: application/json'
+        - name: 'Authorization: PBSAPIToken'
+          value: '{$ZT_BACKUP_PROXMOX_PBS.TOKEN}'
         timeout: '{$ZT_BACKUP_PROXMOX_PBS.TIMEOUT}'
-        verify_peer: false
-        verify_host: false
+        verify_peer: 'NO'
+        verify_host: 'NO'
         history: '7d'
         value_type: 'CHAR'
         description: 'Nome do namespace no datastore.'
@@ -688,11 +756,11 @@ zabbix_export:
         url: '{$ZT_BACKUP_PROXMOX_PBS.SCHEME}://{$ZT_BACKUP_PROXMOX_PBS.HOST}:{$ZT_BACKUP_PROXMOX_PBS.PORT}/api2/json/admin/datastore/{$ZT_BACKUP_PROXMOX_PBS.DATASTORE}/namespace'
         request_method: 'GET'
         headers:
-        - 'Authorization: PBSAPIToken={$ZT_BACKUP_PROXMOX_PBS.TOKEN}'
-        - 'Accept: application/json'
+        - name: 'Authorization: PBSAPIToken'
+          value: '{$ZT_BACKUP_PROXMOX_PBS.TOKEN}'
         timeout: '{$ZT_BACKUP_PROXMOX_PBS.TIMEOUT}'
-        verify_peer: false
-        verify_host: false
+        verify_peer: 'NO'
+        verify_host: 'NO'
         history: '7d'
         value_type: 'CHAR'
         description: 'Namespace pai, quando houver.'
@@ -710,15 +778,6 @@ zabbix_export:
         - tag: 'otex.contract'
           value: 'proxmox_pbs.inventory.v1.0.0'
       trigger_prototypes: []
-      tags:
-      - tag: 'component'
-        value: 'backup'
-      - tag: 'class'
-        value: 'backup'
-      - tag: 'source'
-        value: 'native+otex'
-      - tag: 'otex.contract'
-        value: 'proxmox_pbs.inventory.v1.0.0'
     - uuid: 'e8dae1ca8078429ab68cd7d1caee7733'
       name: 'Snapshot discovery'
       type: 'HTTP_AGENT'
@@ -726,12 +785,12 @@ zabbix_export:
       url: '{$ZT_BACKUP_PROXMOX_PBS.SCHEME}://{$ZT_BACKUP_PROXMOX_PBS.HOST}:{$ZT_BACKUP_PROXMOX_PBS.PORT}/api2/json/admin/datastore/{$ZT_BACKUP_PROXMOX_PBS.DATASTORE}/snapshots?vmid={$ZT_BACKUP_PROXMOX_PBS.VMID}'
       request_method: 'GET'
       headers:
-      - 'Authorization: PBSAPIToken={$ZT_BACKUP_PROXMOX_PBS.TOKEN}'
-      - 'Accept: application/json'
+      - name: 'Authorization: PBSAPIToken'
+        value: '{$ZT_BACKUP_PROXMOX_PBS.TOKEN}'
       timeout: '{$ZT_BACKUP_PROXMOX_PBS.TIMEOUT}'
       delay: '{$ZT_BACKUP_PROXMOX_PBS.LLD.DELAY}'
-      verify_peer: false
-      verify_host: false
+      verify_peer: 'NO'
+      verify_host: 'NO'
       filter:
         evaltype: 'AND'
         conditions:
@@ -753,11 +812,11 @@ zabbix_export:
         url: '{$ZT_BACKUP_PROXMOX_PBS.SCHEME}://{$ZT_BACKUP_PROXMOX_PBS.HOST}:{$ZT_BACKUP_PROXMOX_PBS.PORT}/api2/json/admin/datastore/{$ZT_BACKUP_PROXMOX_PBS.DATASTORE}/snapshots?vmid={$ZT_BACKUP_PROXMOX_PBS.VMID}'
         request_method: 'GET'
         headers:
-        - 'Authorization: PBSAPIToken={$ZT_BACKUP_PROXMOX_PBS.TOKEN}'
-        - 'Accept: application/json'
+        - name: 'Authorization: PBSAPIToken'
+          value: '{$ZT_BACKUP_PROXMOX_PBS.TOKEN}'
         timeout: '{$ZT_BACKUP_PROXMOX_PBS.TIMEOUT}'
-        verify_peer: false
-        verify_host: false
+        verify_peer: 'NO'
+        verify_host: 'NO'
         history: '7d'
         value_type: 'UNSIGNED'
         description: 'Tamanho do snapshot.'
@@ -782,11 +841,11 @@ zabbix_export:
         url: '{$ZT_BACKUP_PROXMOX_PBS.SCHEME}://{$ZT_BACKUP_PROXMOX_PBS.HOST}:{$ZT_BACKUP_PROXMOX_PBS.PORT}/api2/json/admin/datastore/{$ZT_BACKUP_PROXMOX_PBS.DATASTORE}/snapshots?vmid={$ZT_BACKUP_PROXMOX_PBS.VMID}'
         request_method: 'GET'
         headers:
-        - 'Authorization: PBSAPIToken={$ZT_BACKUP_PROXMOX_PBS.TOKEN}'
-        - 'Accept: application/json'
+        - name: 'Authorization: PBSAPIToken'
+          value: '{$ZT_BACKUP_PROXMOX_PBS.TOKEN}'
         timeout: '{$ZT_BACKUP_PROXMOX_PBS.TIMEOUT}'
-        verify_peer: false
-        verify_host: false
+        verify_peer: 'NO'
+        verify_host: 'NO'
         history: '7d'
         value_type: 'UNSIGNED'
         description: 'Timestamp do snapshot.'
@@ -811,11 +870,11 @@ zabbix_export:
         url: '{$ZT_BACKUP_PROXMOX_PBS.SCHEME}://{$ZT_BACKUP_PROXMOX_PBS.HOST}:{$ZT_BACKUP_PROXMOX_PBS.PORT}/api2/json/admin/datastore/{$ZT_BACKUP_PROXMOX_PBS.DATASTORE}/snapshots?vmid={$ZT_BACKUP_PROXMOX_PBS.VMID}'
         request_method: 'GET'
         headers:
-        - 'Authorization: PBSAPIToken={$ZT_BACKUP_PROXMOX_PBS.TOKEN}'
-        - 'Accept: application/json'
+        - name: 'Authorization: PBSAPIToken'
+          value: '{$ZT_BACKUP_PROXMOX_PBS.TOKEN}'
         timeout: '{$ZT_BACKUP_PROXMOX_PBS.TIMEOUT}'
-        verify_peer: false
-        verify_host: false
+        verify_peer: 'NO'
+        verify_host: 'NO'
         history: '7d'
         value_type: 'CHAR'
         description: 'Estado de verificacao do snapshot.'
@@ -835,7 +894,7 @@ zabbix_export:
       trigger_prototypes:
       - uuid: '1e06c3cf6cba4f328c56570f91c0bb91'
         name: 'Proxmox PBS: snapshot {#SNAPSHOT} verification failed'
-        expression: '{$ZT_BACKUP_PROXMOX_PBS.HOST.STATUS}=1 and {$ZT_BACKUP_PROXMOX_PBS.CHANNEL.NATIVE}=1 and last(/zt-backup-proxmox-pbs/proxmox-pbs.snapshot.verify.state[{#SNAPSHOT}])<>''ok'''
+        expression: '{$ZT_BACKUP_PROXMOX_PBS.HOST.STATUS}=1 and {$ZT_BACKUP_PROXMOX_PBS.CHANNEL.NATIVE}=1 and last(/zt-backup-proxmox-pbs/proxmox-pbs.snapshot.verify.state[{#SNAPSHOT}])<>"ok"'
         priority: 'WARNING'
         description: 'A verificacao do snapshot terminou com estado diferente de ok.'
         tags:
@@ -850,15 +909,6 @@ zabbix_export:
         dependencies:
         - name: 'Proxmox PBS: API unavailable'
           expression: 'nodata(/zt-backup-proxmox-pbs/proxmox-pbs.version,5m)=1'
-      tags:
-      - tag: 'component'
-        value: 'backup'
-      - tag: 'class'
-        value: 'backup'
-      - tag: 'source'
-        value: 'native+otex'
-      - tag: 'otex.contract'
-        value: 'proxmox_pbs.inventory.v1.0.0'
     - uuid: '340d4bd15841495dbb440f486183e690'
       name: 'Task discovery'
       type: 'HTTP_AGENT'
@@ -866,12 +916,12 @@ zabbix_export:
       url: '{$ZT_BACKUP_PROXMOX_PBS.SCHEME}://{$ZT_BACKUP_PROXMOX_PBS.HOST}:{$ZT_BACKUP_PROXMOX_PBS.PORT}/api2/json/tasks'
       request_method: 'GET'
       headers:
-      - 'Authorization: PBSAPIToken={$ZT_BACKUP_PROXMOX_PBS.TOKEN}'
-      - 'Accept: application/json'
+      - name: 'Authorization: PBSAPIToken'
+        value: '{$ZT_BACKUP_PROXMOX_PBS.TOKEN}'
       timeout: '{$ZT_BACKUP_PROXMOX_PBS.TIMEOUT}'
       delay: '{$ZT_BACKUP_PROXMOX_PBS.LLD.DELAY}'
-      verify_peer: false
-      verify_host: false
+      verify_peer: 'NO'
+      verify_host: 'NO'
       filter:
         evaltype: 'AND'
         conditions:
@@ -893,11 +943,11 @@ zabbix_export:
         url: '{$ZT_BACKUP_PROXMOX_PBS.SCHEME}://{$ZT_BACKUP_PROXMOX_PBS.HOST}:{$ZT_BACKUP_PROXMOX_PBS.PORT}/api2/json/nodes/{#NODE}/tasks/{#UPID}/status'
         request_method: 'GET'
         headers:
-        - 'Authorization: PBSAPIToken={$ZT_BACKUP_PROXMOX_PBS.TOKEN}'
-        - 'Accept: application/json'
+        - name: 'Authorization: PBSAPIToken'
+          value: '{$ZT_BACKUP_PROXMOX_PBS.TOKEN}'
         timeout: '{$ZT_BACKUP_PROXMOX_PBS.TIMEOUT}'
-        verify_peer: false
-        verify_host: false
+        verify_peer: 'NO'
+        verify_host: 'NO'
         history: '7d'
         value_type: 'UNSIGNED'
         description: 'Estado da tarefa. Valor 1 indica tarefa encerrada.'
@@ -921,11 +971,11 @@ zabbix_export:
         url: '{$ZT_BACKUP_PROXMOX_PBS.SCHEME}://{$ZT_BACKUP_PROXMOX_PBS.HOST}:{$ZT_BACKUP_PROXMOX_PBS.PORT}/api2/json/nodes/{#NODE}/tasks/{#UPID}/status'
         request_method: 'GET'
         headers:
-        - 'Authorization: PBSAPIToken={$ZT_BACKUP_PROXMOX_PBS.TOKEN}'
-        - 'Accept: application/json'
+        - name: 'Authorization: PBSAPIToken'
+          value: '{$ZT_BACKUP_PROXMOX_PBS.TOKEN}'
         timeout: '{$ZT_BACKUP_PROXMOX_PBS.TIMEOUT}'
-        verify_peer: false
-        verify_host: false
+        verify_peer: 'NO'
+        verify_host: 'NO'
         history: '7d'
         value_type: 'CHAR'
         description: 'Resultado da tarefa. Valor OK indica sucesso.'
@@ -945,7 +995,7 @@ zabbix_export:
       trigger_prototypes:
       - uuid: 'da616b96e3384865b0aa4b507aa46292'
         name: 'Proxmox PBS: task {#UPID} failed'
-        expression: '{$ZT_BACKUP_PROXMOX_PBS.HOST.STATUS}=1 and {$ZT_BACKUP_PROXMOX_PBS.CHANNEL.NATIVE}=1 and (avg(/zt-backup-proxmox-pbs/proxmox-pbs.task.status[{#UPID}],5m)=1 and last(/zt-backup-proxmox-pbs/proxmox-pbs.task.exitstatus[{#UPID}])<>''OK'')'
+        expression: '{$ZT_BACKUP_PROXMOX_PBS.HOST.STATUS}=1 and {$ZT_BACKUP_PROXMOX_PBS.CHANNEL.NATIVE}=1 and (avg(/zt-backup-proxmox-pbs/proxmox-pbs.task.status[{#UPID}],5m)=1 and last(/zt-backup-proxmox-pbs/proxmox-pbs.task.exitstatus[{#UPID}])<>"OK")'
         priority: 'WARNING'
         description: 'A tarefa foi encerrada com erro.'
         tags:
@@ -960,15 +1010,6 @@ zabbix_export:
         dependencies:
         - name: 'Proxmox PBS: API unavailable'
           expression: 'nodata(/zt-backup-proxmox-pbs/proxmox-pbs.version,5m)=1'
-      tags:
-      - tag: 'component'
-        value: 'backup'
-      - tag: 'class'
-        value: 'backup'
-      - tag: 'source'
-        value: 'native+otex'
-      - tag: 'otex.contract'
-        value: 'proxmox_pbs.inventory.v1.0.0'
     - uuid: 'e8b2ccb1e7cb48168c7e33c74ead3f16'
       name: 'Backup group discovery'
       type: 'HTTP_AGENT'
@@ -976,12 +1017,12 @@ zabbix_export:
       url: '{$ZT_BACKUP_PROXMOX_PBS.SCHEME}://{$ZT_BACKUP_PROXMOX_PBS.HOST}:{$ZT_BACKUP_PROXMOX_PBS.PORT}/api2/json/admin/datastore/{$ZT_BACKUP_PROXMOX_PBS.DATASTORE}/groups'
       request_method: 'GET'
       headers:
-      - 'Authorization: PBSAPIToken={$ZT_BACKUP_PROXMOX_PBS.TOKEN}'
-      - 'Accept: application/json'
+      - name: 'Authorization: PBSAPIToken'
+        value: '{$ZT_BACKUP_PROXMOX_PBS.TOKEN}'
       timeout: '{$ZT_BACKUP_PROXMOX_PBS.TIMEOUT}'
       delay: '{$ZT_BACKUP_PROXMOX_PBS.LLD.DELAY}'
-      verify_peer: false
-      verify_host: false
+      verify_peer: 'NO'
+      verify_host: 'NO'
       filter:
         evaltype: 'AND'
         conditions:
@@ -1003,11 +1044,11 @@ zabbix_export:
         url: '{$ZT_BACKUP_PROXMOX_PBS.SCHEME}://{$ZT_BACKUP_PROXMOX_PBS.HOST}:{$ZT_BACKUP_PROXMOX_PBS.PORT}/api2/json/admin/datastore/{$ZT_BACKUP_PROXMOX_PBS.DATASTORE}/groups'
         request_method: 'GET'
         headers:
-        - 'Authorization: PBSAPIToken={$ZT_BACKUP_PROXMOX_PBS.TOKEN}'
-        - 'Accept: application/json'
+        - name: 'Authorization: PBSAPIToken'
+          value: '{$ZT_BACKUP_PROXMOX_PBS.TOKEN}'
         timeout: '{$ZT_BACKUP_PROXMOX_PBS.TIMEOUT}'
-        verify_peer: false
-        verify_host: false
+        verify_peer: 'NO'
+        verify_host: 'NO'
         history: '7d'
         value_type: 'UNSIGNED'
         description: 'Timestamp do backup mais recente do grupo.'
@@ -1032,11 +1073,11 @@ zabbix_export:
         url: '{$ZT_BACKUP_PROXMOX_PBS.SCHEME}://{$ZT_BACKUP_PROXMOX_PBS.HOST}:{$ZT_BACKUP_PROXMOX_PBS.PORT}/api2/json/admin/datastore/{$ZT_BACKUP_PROXMOX_PBS.DATASTORE}/groups'
         request_method: 'GET'
         headers:
-        - 'Authorization: PBSAPIToken={$ZT_BACKUP_PROXMOX_PBS.TOKEN}'
-        - 'Accept: application/json'
+        - name: 'Authorization: PBSAPIToken'
+          value: '{$ZT_BACKUP_PROXMOX_PBS.TOKEN}'
         timeout: '{$ZT_BACKUP_PROXMOX_PBS.TIMEOUT}'
-        verify_peer: false
-        verify_host: false
+        verify_peer: 'NO'
+        verify_host: 'NO'
         history: '7d'
         value_type: 'UNSIGNED'
         description: 'Timestamp da ultima verificacao do grupo.'
@@ -1061,11 +1102,11 @@ zabbix_export:
         url: '{$ZT_BACKUP_PROXMOX_PBS.SCHEME}://{$ZT_BACKUP_PROXMOX_PBS.HOST}:{$ZT_BACKUP_PROXMOX_PBS.PORT}/api2/json/admin/datastore/{$ZT_BACKUP_PROXMOX_PBS.DATASTORE}/groups'
         request_method: 'GET'
         headers:
-        - 'Authorization: PBSAPIToken={$ZT_BACKUP_PROXMOX_PBS.TOKEN}'
-        - 'Accept: application/json'
+        - name: 'Authorization: PBSAPIToken'
+          value: '{$ZT_BACKUP_PROXMOX_PBS.TOKEN}'
         timeout: '{$ZT_BACKUP_PROXMOX_PBS.TIMEOUT}'
-        verify_peer: false
-        verify_host: false
+        verify_peer: 'NO'
+        verify_host: 'NO'
         history: '7d'
         value_type: 'CHAR'
         description: 'Estado de verificacao do grupo.'
@@ -1089,11 +1130,11 @@ zabbix_export:
         url: '{$ZT_BACKUP_PROXMOX_PBS.SCHEME}://{$ZT_BACKUP_PROXMOX_PBS.HOST}:{$ZT_BACKUP_PROXMOX_PBS.PORT}/api2/json/admin/datastore/{$ZT_BACKUP_PROXMOX_PBS.DATASTORE}/groups'
         request_method: 'GET'
         headers:
-        - 'Authorization: PBSAPIToken={$ZT_BACKUP_PROXMOX_PBS.TOKEN}'
-        - 'Accept: application/json'
+        - name: 'Authorization: PBSAPIToken'
+          value: '{$ZT_BACKUP_PROXMOX_PBS.TOKEN}'
         timeout: '{$ZT_BACKUP_PROXMOX_PBS.TIMEOUT}'
-        verify_peer: false
-        verify_host: false
+        verify_peer: 'NO'
+        verify_host: 'NO'
         history: '7d'
         value_type: 'UNSIGNED'
         description: 'Quantidade de snapshots do grupo.'
@@ -1146,15 +1187,6 @@ zabbix_export:
         dependencies:
         - name: 'Proxmox PBS: API unavailable'
           expression: 'nodata(/zt-backup-proxmox-pbs/proxmox-pbs.version,5m)=1'
-      tags:
-      - tag: 'component'
-        value: 'backup'
-      - tag: 'class'
-        value: 'backup'
-      - tag: 'source'
-        value: 'native+otex'
-      - tag: 'otex.contract'
-        value: 'proxmox_pbs.inventory.v1.0.0'
     - uuid: 'b963f807d11846058bd0c328e2d364fc'
       name: 'Remote discovery'
       type: 'HTTP_AGENT'
@@ -1162,12 +1194,12 @@ zabbix_export:
       url: '{$ZT_BACKUP_PROXMOX_PBS.SCHEME}://{$ZT_BACKUP_PROXMOX_PBS.HOST}:{$ZT_BACKUP_PROXMOX_PBS.PORT}/api2/json/config/remote'
       request_method: 'GET'
       headers:
-      - 'Authorization: PBSAPIToken={$ZT_BACKUP_PROXMOX_PBS.TOKEN}'
-      - 'Accept: application/json'
+      - name: 'Authorization: PBSAPIToken'
+        value: '{$ZT_BACKUP_PROXMOX_PBS.TOKEN}'
       timeout: '{$ZT_BACKUP_PROXMOX_PBS.TIMEOUT}'
       delay: '{$ZT_BACKUP_PROXMOX_PBS.LLD.DELAY}'
-      verify_peer: false
-      verify_host: false
+      verify_peer: 'NO'
+      verify_host: 'NO'
       filter:
         evaltype: 'AND'
         conditions:
@@ -1189,11 +1221,11 @@ zabbix_export:
         url: '{$ZT_BACKUP_PROXMOX_PBS.SCHEME}://{$ZT_BACKUP_PROXMOX_PBS.HOST}:{$ZT_BACKUP_PROXMOX_PBS.PORT}/api2/json/config/remote'
         request_method: 'GET'
         headers:
-        - 'Authorization: PBSAPIToken={$ZT_BACKUP_PROXMOX_PBS.TOKEN}'
-        - 'Accept: application/json'
+        - name: 'Authorization: PBSAPIToken'
+          value: '{$ZT_BACKUP_PROXMOX_PBS.TOKEN}'
         timeout: '{$ZT_BACKUP_PROXMOX_PBS.TIMEOUT}'
-        verify_peer: false
-        verify_host: false
+        verify_peer: 'NO'
+        verify_host: 'NO'
         history: '7d'
         value_type: 'CHAR'
         description: 'Host do remote configurado.'
@@ -1217,11 +1249,11 @@ zabbix_export:
         url: '{$ZT_BACKUP_PROXMOX_PBS.SCHEME}://{$ZT_BACKUP_PROXMOX_PBS.HOST}:{$ZT_BACKUP_PROXMOX_PBS.PORT}/api2/json/config/remote'
         request_method: 'GET'
         headers:
-        - 'Authorization: PBSAPIToken={$ZT_BACKUP_PROXMOX_PBS.TOKEN}'
-        - 'Accept: application/json'
+        - name: 'Authorization: PBSAPIToken'
+          value: '{$ZT_BACKUP_PROXMOX_PBS.TOKEN}'
         timeout: '{$ZT_BACKUP_PROXMOX_PBS.TIMEOUT}'
-        verify_peer: false
-        verify_host: false
+        verify_peer: 'NO'
+        verify_host: 'NO'
         history: '7d'
         value_type: 'UNSIGNED'
         description: 'Porta do remote configurado.'
@@ -1239,15 +1271,6 @@ zabbix_export:
         - tag: 'otex.contract'
           value: 'proxmox_pbs.inventory.v1.0.0'
       trigger_prototypes: []
-      tags:
-      - tag: 'component'
-        value: 'backup'
-      - tag: 'class'
-        value: 'backup'
-      - tag: 'source'
-        value: 'native+otex'
-      - tag: 'otex.contract'
-        value: 'proxmox_pbs.inventory.v1.0.0'
     - uuid: 'c93a3d9cd13a416e9b023ee22d144455'
       name: 'Sync job discovery'
       type: 'HTTP_AGENT'
@@ -1255,12 +1278,12 @@ zabbix_export:
       url: '{$ZT_BACKUP_PROXMOX_PBS.SCHEME}://{$ZT_BACKUP_PROXMOX_PBS.HOST}:{$ZT_BACKUP_PROXMOX_PBS.PORT}/api2/json/config/sync'
       request_method: 'GET'
       headers:
-      - 'Authorization: PBSAPIToken={$ZT_BACKUP_PROXMOX_PBS.TOKEN}'
-      - 'Accept: application/json'
+      - name: 'Authorization: PBSAPIToken'
+        value: '{$ZT_BACKUP_PROXMOX_PBS.TOKEN}'
       timeout: '{$ZT_BACKUP_PROXMOX_PBS.TIMEOUT}'
       delay: '{$ZT_BACKUP_PROXMOX_PBS.LLD.DELAY}'
-      verify_peer: false
-      verify_host: false
+      verify_peer: 'NO'
+      verify_host: 'NO'
       filter:
         evaltype: 'AND'
         conditions:
@@ -1282,11 +1305,11 @@ zabbix_export:
         url: '{$ZT_BACKUP_PROXMOX_PBS.SCHEME}://{$ZT_BACKUP_PROXMOX_PBS.HOST}:{$ZT_BACKUP_PROXMOX_PBS.PORT}/api2/json/config/sync'
         request_method: 'GET'
         headers:
-        - 'Authorization: PBSAPIToken={$ZT_BACKUP_PROXMOX_PBS.TOKEN}'
-        - 'Accept: application/json'
+        - name: 'Authorization: PBSAPIToken'
+          value: '{$ZT_BACKUP_PROXMOX_PBS.TOKEN}'
         timeout: '{$ZT_BACKUP_PROXMOX_PBS.TIMEOUT}'
-        verify_peer: false
-        verify_host: false
+        verify_peer: 'NO'
+        verify_host: 'NO'
         history: '7d'
         value_type: 'UNSIGNED'
         description: 'Timestamp da ultima execucao.'
@@ -1311,11 +1334,11 @@ zabbix_export:
         url: '{$ZT_BACKUP_PROXMOX_PBS.SCHEME}://{$ZT_BACKUP_PROXMOX_PBS.HOST}:{$ZT_BACKUP_PROXMOX_PBS.PORT}/api2/json/config/sync'
         request_method: 'GET'
         headers:
-        - 'Authorization: PBSAPIToken={$ZT_BACKUP_PROXMOX_PBS.TOKEN}'
-        - 'Accept: application/json'
+        - name: 'Authorization: PBSAPIToken'
+          value: '{$ZT_BACKUP_PROXMOX_PBS.TOKEN}'
         timeout: '{$ZT_BACKUP_PROXMOX_PBS.TIMEOUT}'
-        verify_peer: false
-        verify_host: false
+        verify_peer: 'NO'
+        verify_host: 'NO'
         history: '7d'
         value_type: 'CHAR'
         description: 'Estado da ultima execucao.'
@@ -1339,11 +1362,11 @@ zabbix_export:
         url: '{$ZT_BACKUP_PROXMOX_PBS.SCHEME}://{$ZT_BACKUP_PROXMOX_PBS.HOST}:{$ZT_BACKUP_PROXMOX_PBS.PORT}/api2/json/config/sync'
         request_method: 'GET'
         headers:
-        - 'Authorization: PBSAPIToken={$ZT_BACKUP_PROXMOX_PBS.TOKEN}'
-        - 'Accept: application/json'
+        - name: 'Authorization: PBSAPIToken'
+          value: '{$ZT_BACKUP_PROXMOX_PBS.TOKEN}'
         timeout: '{$ZT_BACKUP_PROXMOX_PBS.TIMEOUT}'
-        verify_peer: false
-        verify_host: false
+        verify_peer: 'NO'
+        verify_host: 'NO'
         history: '7d'
         value_type: 'UNSIGNED'
         description: 'Duracao da ultima execucao.'
@@ -1364,7 +1387,7 @@ zabbix_export:
       trigger_prototypes:
       - uuid: 'b30595e92841492a883d8f9c8f175d08'
         name: 'Proxmox PBS: sync job {#ID} failed'
-        expression: '{$ZT_BACKUP_PROXMOX_PBS.HOST.STATUS}=1 and {$ZT_BACKUP_PROXMOX_PBS.CHANNEL.NATIVE}=1 and last(/zt-backup-proxmox-pbs/proxmox-pbs.sync.job.last.state[{#ID}])<>''ok'''
+        expression: '{$ZT_BACKUP_PROXMOX_PBS.HOST.STATUS}=1 and {$ZT_BACKUP_PROXMOX_PBS.CHANNEL.NATIVE}=1 and last(/zt-backup-proxmox-pbs/proxmox-pbs.sync.job.last.state[{#ID}])<>"ok"'
         priority: 'WARNING'
         description: 'O sync job terminou com estado diferente de ok.'
         tags:
@@ -1379,15 +1402,6 @@ zabbix_export:
         dependencies:
         - name: 'Proxmox PBS: API unavailable'
           expression: 'nodata(/zt-backup-proxmox-pbs/proxmox-pbs.version,5m)=1'
-      tags:
-      - tag: 'component'
-        value: 'backup'
-      - tag: 'class'
-        value: 'backup'
-      - tag: 'source'
-        value: 'native+otex'
-      - tag: 'otex.contract'
-        value: 'proxmox_pbs.inventory.v1.0.0'
     - uuid: 'e03d611a621d4b7989a679e8dc2744f3'
       name: 'Verify job discovery'
       type: 'HTTP_AGENT'
@@ -1395,12 +1409,12 @@ zabbix_export:
       url: '{$ZT_BACKUP_PROXMOX_PBS.SCHEME}://{$ZT_BACKUP_PROXMOX_PBS.HOST}:{$ZT_BACKUP_PROXMOX_PBS.PORT}/api2/json/config/verify'
       request_method: 'GET'
       headers:
-      - 'Authorization: PBSAPIToken={$ZT_BACKUP_PROXMOX_PBS.TOKEN}'
-      - 'Accept: application/json'
+      - name: 'Authorization: PBSAPIToken'
+        value: '{$ZT_BACKUP_PROXMOX_PBS.TOKEN}'
       timeout: '{$ZT_BACKUP_PROXMOX_PBS.TIMEOUT}'
       delay: '{$ZT_BACKUP_PROXMOX_PBS.LLD.DELAY}'
-      verify_peer: false
-      verify_host: false
+      verify_peer: 'NO'
+      verify_host: 'NO'
       filter:
         evaltype: 'AND'
         conditions:
@@ -1422,11 +1436,11 @@ zabbix_export:
         url: '{$ZT_BACKUP_PROXMOX_PBS.SCHEME}://{$ZT_BACKUP_PROXMOX_PBS.HOST}:{$ZT_BACKUP_PROXMOX_PBS.PORT}/api2/json/config/verify'
         request_method: 'GET'
         headers:
-        - 'Authorization: PBSAPIToken={$ZT_BACKUP_PROXMOX_PBS.TOKEN}'
-        - 'Accept: application/json'
+        - name: 'Authorization: PBSAPIToken'
+          value: '{$ZT_BACKUP_PROXMOX_PBS.TOKEN}'
         timeout: '{$ZT_BACKUP_PROXMOX_PBS.TIMEOUT}'
-        verify_peer: false
-        verify_host: false
+        verify_peer: 'NO'
+        verify_host: 'NO'
         history: '7d'
         value_type: 'UNSIGNED'
         description: 'Timestamp da ultima execucao.'
@@ -1451,11 +1465,11 @@ zabbix_export:
         url: '{$ZT_BACKUP_PROXMOX_PBS.SCHEME}://{$ZT_BACKUP_PROXMOX_PBS.HOST}:{$ZT_BACKUP_PROXMOX_PBS.PORT}/api2/json/config/verify'
         request_method: 'GET'
         headers:
-        - 'Authorization: PBSAPIToken={$ZT_BACKUP_PROXMOX_PBS.TOKEN}'
-        - 'Accept: application/json'
+        - name: 'Authorization: PBSAPIToken'
+          value: '{$ZT_BACKUP_PROXMOX_PBS.TOKEN}'
         timeout: '{$ZT_BACKUP_PROXMOX_PBS.TIMEOUT}'
-        verify_peer: false
-        verify_host: false
+        verify_peer: 'NO'
+        verify_host: 'NO'
         history: '7d'
         value_type: 'CHAR'
         description: 'Estado da ultima execucao.'
@@ -1479,11 +1493,11 @@ zabbix_export:
         url: '{$ZT_BACKUP_PROXMOX_PBS.SCHEME}://{$ZT_BACKUP_PROXMOX_PBS.HOST}:{$ZT_BACKUP_PROXMOX_PBS.PORT}/api2/json/config/verify'
         request_method: 'GET'
         headers:
-        - 'Authorization: PBSAPIToken={$ZT_BACKUP_PROXMOX_PBS.TOKEN}'
-        - 'Accept: application/json'
+        - name: 'Authorization: PBSAPIToken'
+          value: '{$ZT_BACKUP_PROXMOX_PBS.TOKEN}'
         timeout: '{$ZT_BACKUP_PROXMOX_PBS.TIMEOUT}'
-        verify_peer: false
-        verify_host: false
+        verify_peer: 'NO'
+        verify_host: 'NO'
         history: '7d'
         value_type: 'UNSIGNED'
         description: 'Duracao da ultima execucao.'
@@ -1504,7 +1518,7 @@ zabbix_export:
       trigger_prototypes:
       - uuid: '82435d2f5a7d489e9755e212bfd8dc9e'
         name: 'Proxmox PBS: verify job {#ID} failed'
-        expression: '{$ZT_BACKUP_PROXMOX_PBS.HOST.STATUS}=1 and {$ZT_BACKUP_PROXMOX_PBS.CHANNEL.NATIVE}=1 and last(/zt-backup-proxmox-pbs/proxmox-pbs.verify.job.last.state[{#ID}])<>''ok'''
+        expression: '{$ZT_BACKUP_PROXMOX_PBS.HOST.STATUS}=1 and {$ZT_BACKUP_PROXMOX_PBS.CHANNEL.NATIVE}=1 and last(/zt-backup-proxmox-pbs/proxmox-pbs.verify.job.last.state[{#ID}])<>"ok"'
         priority: 'WARNING'
         description: 'O verify job terminou com estado diferente de ok.'
         tags:
@@ -1519,15 +1533,6 @@ zabbix_export:
         dependencies:
         - name: 'Proxmox PBS: API unavailable'
           expression: 'nodata(/zt-backup-proxmox-pbs/proxmox-pbs.version,5m)=1'
-      tags:
-      - tag: 'component'
-        value: 'backup'
-      - tag: 'class'
-        value: 'backup'
-      - tag: 'source'
-        value: 'native+otex'
-      - tag: 'otex.contract'
-        value: 'proxmox_pbs.inventory.v1.0.0'
     - uuid: '446a8da28b1d4c42b0d71064d7f83fe9'
       name: 'Tape drive discovery'
       type: 'HTTP_AGENT'
@@ -1535,12 +1540,12 @@ zabbix_export:
       url: '{$ZT_BACKUP_PROXMOX_PBS.SCHEME}://{$ZT_BACKUP_PROXMOX_PBS.HOST}:{$ZT_BACKUP_PROXMOX_PBS.PORT}/api2/json/config/tape/drive'
       request_method: 'GET'
       headers:
-      - 'Authorization: PBSAPIToken={$ZT_BACKUP_PROXMOX_PBS.TOKEN}'
-      - 'Accept: application/json'
+      - name: 'Authorization: PBSAPIToken'
+        value: '{$ZT_BACKUP_PROXMOX_PBS.TOKEN}'
       timeout: '{$ZT_BACKUP_PROXMOX_PBS.TIMEOUT}'
       delay: '{$ZT_BACKUP_PROXMOX_PBS.LLD.DELAY}'
-      verify_peer: false
-      verify_host: false
+      verify_peer: 'NO'
+      verify_host: 'NO'
       filter:
         evaltype: 'AND'
         conditions:
@@ -1562,11 +1567,11 @@ zabbix_export:
         url: '{$ZT_BACKUP_PROXMOX_PBS.SCHEME}://{$ZT_BACKUP_PROXMOX_PBS.HOST}:{$ZT_BACKUP_PROXMOX_PBS.PORT}/api2/json/config/tape/drive'
         request_method: 'GET'
         headers:
-        - 'Authorization: PBSAPIToken={$ZT_BACKUP_PROXMOX_PBS.TOKEN}'
-        - 'Accept: application/json'
+        - name: 'Authorization: PBSAPIToken'
+          value: '{$ZT_BACKUP_PROXMOX_PBS.TOKEN}'
         timeout: '{$ZT_BACKUP_PROXMOX_PBS.TIMEOUT}'
-        verify_peer: false
-        verify_host: false
+        verify_peer: 'NO'
+        verify_host: 'NO'
         history: '7d'
         value_type: 'CHAR'
         description: 'Modelo da unidade de fita.'
@@ -1590,11 +1595,11 @@ zabbix_export:
         url: '{$ZT_BACKUP_PROXMOX_PBS.SCHEME}://{$ZT_BACKUP_PROXMOX_PBS.HOST}:{$ZT_BACKUP_PROXMOX_PBS.PORT}/api2/json/config/tape/drive'
         request_method: 'GET'
         headers:
-        - 'Authorization: PBSAPIToken={$ZT_BACKUP_PROXMOX_PBS.TOKEN}'
-        - 'Accept: application/json'
+        - name: 'Authorization: PBSAPIToken'
+          value: '{$ZT_BACKUP_PROXMOX_PBS.TOKEN}'
         timeout: '{$ZT_BACKUP_PROXMOX_PBS.TIMEOUT}'
-        verify_peer: false
-        verify_host: false
+        verify_peer: 'NO'
+        verify_host: 'NO'
         history: '7d'
         value_type: 'UNSIGNED'
         description: 'Indicador de unidade vazia.'
@@ -1612,15 +1617,6 @@ zabbix_export:
         - tag: 'otex.contract'
           value: 'proxmox_pbs.inventory.v1.0.0'
       trigger_prototypes: []
-      tags:
-      - tag: 'component'
-        value: 'backup'
-      - tag: 'class'
-        value: 'backup'
-      - tag: 'source'
-        value: 'native+otex'
-      - tag: 'otex.contract'
-        value: 'proxmox_pbs.inventory.v1.0.0'
     - uuid: '2c317e0b36604dffa10d0995de7af516'
       name: 'Tape media discovery'
       type: 'HTTP_AGENT'
@@ -1628,12 +1624,12 @@ zabbix_export:
       url: '{$ZT_BACKUP_PROXMOX_PBS.SCHEME}://{$ZT_BACKUP_PROXMOX_PBS.HOST}:{$ZT_BACKUP_PROXMOX_PBS.PORT}/api2/json/config/tape/media'
       request_method: 'GET'
       headers:
-      - 'Authorization: PBSAPIToken={$ZT_BACKUP_PROXMOX_PBS.TOKEN}'
-      - 'Accept: application/json'
+      - name: 'Authorization: PBSAPIToken'
+        value: '{$ZT_BACKUP_PROXMOX_PBS.TOKEN}'
       timeout: '{$ZT_BACKUP_PROXMOX_PBS.TIMEOUT}'
       delay: '{$ZT_BACKUP_PROXMOX_PBS.LLD.DELAY}'
-      verify_peer: false
-      verify_host: false
+      verify_peer: 'NO'
+      verify_host: 'NO'
       filter:
         evaltype: 'AND'
         conditions:
@@ -1655,11 +1651,11 @@ zabbix_export:
         url: '{$ZT_BACKUP_PROXMOX_PBS.SCHEME}://{$ZT_BACKUP_PROXMOX_PBS.HOST}:{$ZT_BACKUP_PROXMOX_PBS.PORT}/api2/json/config/tape/media'
         request_method: 'GET'
         headers:
-        - 'Authorization: PBSAPIToken={$ZT_BACKUP_PROXMOX_PBS.TOKEN}'
-        - 'Accept: application/json'
+        - name: 'Authorization: PBSAPIToken'
+          value: '{$ZT_BACKUP_PROXMOX_PBS.TOKEN}'
         timeout: '{$ZT_BACKUP_PROXMOX_PBS.TIMEOUT}'
-        verify_peer: false
-        verify_host: false
+        verify_peer: 'NO'
+        verify_host: 'NO'
         history: '7d'
         value_type: 'CHAR'
         description: 'Estado da midia de fita.'
@@ -1683,11 +1679,11 @@ zabbix_export:
         url: '{$ZT_BACKUP_PROXMOX_PBS.SCHEME}://{$ZT_BACKUP_PROXMOX_PBS.HOST}:{$ZT_BACKUP_PROXMOX_PBS.PORT}/api2/json/config/tape/media'
         request_method: 'GET'
         headers:
-        - 'Authorization: PBSAPIToken={$ZT_BACKUP_PROXMOX_PBS.TOKEN}'
-        - 'Accept: application/json'
+        - name: 'Authorization: PBSAPIToken'
+          value: '{$ZT_BACKUP_PROXMOX_PBS.TOKEN}'
         timeout: '{$ZT_BACKUP_PROXMOX_PBS.TIMEOUT}'
-        verify_peer: false
-        verify_host: false
+        verify_peer: 'NO'
+        verify_host: 'NO'
         history: '7d'
         value_type: 'UNSIGNED'
         description: 'Quantidade de uso da midia.'
@@ -1706,15 +1702,6 @@ zabbix_export:
         - tag: 'otex.contract'
           value: 'proxmox_pbs.inventory.v1.0.0'
       trigger_prototypes: []
-      tags:
-      - tag: 'component'
-        value: 'backup'
-      - tag: 'class'
-        value: 'backup'
-      - tag: 'source'
-        value: 'native+otex'
-      - tag: 'otex.contract'
-        value: 'proxmox_pbs.inventory.v1.0.0'
     - uuid: '4d22ae115f51407aa083f135083f0d4b'
       name: 'Tape pool discovery'
       type: 'HTTP_AGENT'
@@ -1722,12 +1709,12 @@ zabbix_export:
       url: '{$ZT_BACKUP_PROXMOX_PBS.SCHEME}://{$ZT_BACKUP_PROXMOX_PBS.HOST}:{$ZT_BACKUP_PROXMOX_PBS.PORT}/api2/json/config/tape/pool'
       request_method: 'GET'
       headers:
-      - 'Authorization: PBSAPIToken={$ZT_BACKUP_PROXMOX_PBS.TOKEN}'
-      - 'Accept: application/json'
+      - name: 'Authorization: PBSAPIToken'
+        value: '{$ZT_BACKUP_PROXMOX_PBS.TOKEN}'
       timeout: '{$ZT_BACKUP_PROXMOX_PBS.TIMEOUT}'
       delay: '{$ZT_BACKUP_PROXMOX_PBS.LLD.DELAY}'
-      verify_peer: false
-      verify_host: false
+      verify_peer: 'NO'
+      verify_host: 'NO'
       filter:
         evaltype: 'AND'
         conditions:
@@ -1749,11 +1736,11 @@ zabbix_export:
         url: '{$ZT_BACKUP_PROXMOX_PBS.SCHEME}://{$ZT_BACKUP_PROXMOX_PBS.HOST}:{$ZT_BACKUP_PROXMOX_PBS.PORT}/api2/json/config/tape/pool'
         request_method: 'GET'
         headers:
-        - 'Authorization: PBSAPIToken={$ZT_BACKUP_PROXMOX_PBS.TOKEN}'
-        - 'Accept: application/json'
+        - name: 'Authorization: PBSAPIToken'
+          value: '{$ZT_BACKUP_PROXMOX_PBS.TOKEN}'
         timeout: '{$ZT_BACKUP_PROXMOX_PBS.TIMEOUT}'
-        verify_peer: false
-        verify_host: false
+        verify_peer: 'NO'
+        verify_host: 'NO'
         history: '7d'
         value_type: 'UNSIGNED'
         description: 'Politica de retencao do pool.'
@@ -1778,11 +1765,11 @@ zabbix_export:
         url: '{$ZT_BACKUP_PROXMOX_PBS.SCHEME}://{$ZT_BACKUP_PROXMOX_PBS.HOST}:{$ZT_BACKUP_PROXMOX_PBS.PORT}/api2/json/config/tape/pool'
         request_method: 'GET'
         headers:
-        - 'Authorization: PBSAPIToken={$ZT_BACKUP_PROXMOX_PBS.TOKEN}'
-        - 'Accept: application/json'
+        - name: 'Authorization: PBSAPIToken'
+          value: '{$ZT_BACKUP_PROXMOX_PBS.TOKEN}'
         timeout: '{$ZT_BACKUP_PROXMOX_PBS.TIMEOUT}'
-        verify_peer: false
-        verify_host: false
+        verify_peer: 'NO'
+        verify_host: 'NO'
         history: '7d'
         value_type: 'UNSIGNED'
         description: 'Crescimento maximo do pool.'
@@ -1801,15 +1788,6 @@ zabbix_export:
         - tag: 'otex.contract'
           value: 'proxmox_pbs.inventory.v1.0.0'
       trigger_prototypes: []
-      tags:
-      - tag: 'component'
-        value: 'backup'
-      - tag: 'class'
-        value: 'backup'
-      - tag: 'source'
-        value: 'native+otex'
-      - tag: 'otex.contract'
-        value: 'proxmox_pbs.inventory.v1.0.0'
     - uuid: 'ecd04d3b9a0c4681ab3257b0c6f516e7'
       name: 'Node discovery'
       type: 'HTTP_AGENT'
@@ -1817,12 +1795,12 @@ zabbix_export:
       url: '{$ZT_BACKUP_PROXMOX_PBS.SCHEME}://{$ZT_BACKUP_PROXMOX_PBS.HOST}:{$ZT_BACKUP_PROXMOX_PBS.PORT}/api2/json/nodes'
       request_method: 'GET'
       headers:
-      - 'Authorization: PBSAPIToken={$ZT_BACKUP_PROXMOX_PBS.TOKEN}'
-      - 'Accept: application/json'
+      - name: 'Authorization: PBSAPIToken'
+        value: '{$ZT_BACKUP_PROXMOX_PBS.TOKEN}'
       timeout: '{$ZT_BACKUP_PROXMOX_PBS.TIMEOUT}'
       delay: '{$ZT_BACKUP_PROXMOX_PBS.LLD.DELAY}'
-      verify_peer: false
-      verify_host: false
+      verify_peer: 'NO'
+      verify_host: 'NO'
       filter:
         evaltype: 'AND'
         conditions:
@@ -1844,11 +1822,11 @@ zabbix_export:
         url: '{$ZT_BACKUP_PROXMOX_PBS.SCHEME}://{$ZT_BACKUP_PROXMOX_PBS.HOST}:{$ZT_BACKUP_PROXMOX_PBS.PORT}/api2/json/nodes'
         request_method: 'GET'
         headers:
-        - 'Authorization: PBSAPIToken={$ZT_BACKUP_PROXMOX_PBS.TOKEN}'
-        - 'Accept: application/json'
+        - name: 'Authorization: PBSAPIToken'
+          value: '{$ZT_BACKUP_PROXMOX_PBS.TOKEN}'
         timeout: '{$ZT_BACKUP_PROXMOX_PBS.TIMEOUT}'
-        verify_peer: false
-        verify_host: false
+        verify_peer: 'NO'
+        verify_host: 'NO'
         history: '7d'
         value_type: 'FLOAT'
         description: 'Uso de CPU do no.'
@@ -1873,11 +1851,11 @@ zabbix_export:
         url: '{$ZT_BACKUP_PROXMOX_PBS.SCHEME}://{$ZT_BACKUP_PROXMOX_PBS.HOST}:{$ZT_BACKUP_PROXMOX_PBS.PORT}/api2/json/nodes'
         request_method: 'GET'
         headers:
-        - 'Authorization: PBSAPIToken={$ZT_BACKUP_PROXMOX_PBS.TOKEN}'
-        - 'Accept: application/json'
+        - name: 'Authorization: PBSAPIToken'
+          value: '{$ZT_BACKUP_PROXMOX_PBS.TOKEN}'
         timeout: '{$ZT_BACKUP_PROXMOX_PBS.TIMEOUT}'
-        verify_peer: false
-        verify_host: false
+        verify_peer: 'NO'
+        verify_host: 'NO'
         history: '7d'
         value_type: 'CHAR'
         description: 'Estado do no.'
@@ -1901,11 +1879,11 @@ zabbix_export:
         url: '{$ZT_BACKUP_PROXMOX_PBS.SCHEME}://{$ZT_BACKUP_PROXMOX_PBS.HOST}:{$ZT_BACKUP_PROXMOX_PBS.PORT}/api2/json/nodes'
         request_method: 'GET'
         headers:
-        - 'Authorization: PBSAPIToken={$ZT_BACKUP_PROXMOX_PBS.TOKEN}'
-        - 'Accept: application/json'
+        - name: 'Authorization: PBSAPIToken'
+          value: '{$ZT_BACKUP_PROXMOX_PBS.TOKEN}'
         timeout: '{$ZT_BACKUP_PROXMOX_PBS.TIMEOUT}'
-        verify_peer: false
-        verify_host: false
+        verify_peer: 'NO'
+        verify_host: 'NO'
         history: '7d'
         value_type: 'UNSIGNED'
         description: 'Tempo de atividade do no.'
@@ -1943,7 +1921,7 @@ zabbix_export:
           expression: 'nodata(/zt-backup-proxmox-pbs/proxmox-pbs.version,5m)=1'
       - uuid: 'dab9cc15fa5f49b5866506caf609dfea'
         name: 'Proxmox PBS: node {#NODE} not online'
-        expression: '{$ZT_BACKUP_PROXMOX_PBS.HOST.STATUS}=1 and {$ZT_BACKUP_PROXMOX_PBS.CHANNEL.NATIVE}=1 and last(/zt-backup-proxmox-pbs/proxmox-pbs.node.status[{#NODE}])<>''online'''
+        expression: '{$ZT_BACKUP_PROXMOX_PBS.HOST.STATUS}=1 and {$ZT_BACKUP_PROXMOX_PBS.CHANNEL.NATIVE}=1 and last(/zt-backup-proxmox-pbs/proxmox-pbs.node.status[{#NODE}])<>"online"'
         priority: 'WARNING'
         description: 'O no nao esta online.'
         tags:
@@ -1958,15 +1936,6 @@ zabbix_export:
         dependencies:
         - name: 'Proxmox PBS: API unavailable'
           expression: 'nodata(/zt-backup-proxmox-pbs/proxmox-pbs.version,5m)=1'
-      tags:
-      - tag: 'component'
-        value: 'backup'
-      - tag: 'class'
-        value: 'backup'
-      - tag: 'source'
-        value: 'native+otex'
-      - tag: 'otex.contract'
-        value: 'proxmox_pbs.inventory.v1.0.0'
     - uuid: '0917c91172fb4d4c964cc801b1cada22'
       name: 'Disk discovery'
       type: 'HTTP_AGENT'
@@ -1974,12 +1943,12 @@ zabbix_export:
       url: '{$ZT_BACKUP_PROXMOX_PBS.SCHEME}://{$ZT_BACKUP_PROXMOX_PBS.HOST}:{$ZT_BACKUP_PROXMOX_PBS.PORT}/api2/json/nodes/{$ZT_BACKUP_PROXMOX_PBS.DISK.NODE}/disks/list'
       request_method: 'GET'
       headers:
-      - 'Authorization: PBSAPIToken={$ZT_BACKUP_PROXMOX_PBS.TOKEN}'
-      - 'Accept: application/json'
+      - name: 'Authorization: PBSAPIToken'
+        value: '{$ZT_BACKUP_PROXMOX_PBS.TOKEN}'
       timeout: '{$ZT_BACKUP_PROXMOX_PBS.TIMEOUT}'
       delay: '{$ZT_BACKUP_PROXMOX_PBS.LLD.DELAY}'
-      verify_peer: false
-      verify_host: false
+      verify_peer: 'NO'
+      verify_host: 'NO'
       filter:
         evaltype: 'AND'
         conditions:
@@ -2001,11 +1970,11 @@ zabbix_export:
         url: '{$ZT_BACKUP_PROXMOX_PBS.SCHEME}://{$ZT_BACKUP_PROXMOX_PBS.HOST}:{$ZT_BACKUP_PROXMOX_PBS.PORT}/api2/json/nodes/{$ZT_BACKUP_PROXMOX_PBS.DISK.NODE}/disks/list'
         request_method: 'GET'
         headers:
-        - 'Authorization: PBSAPIToken={$ZT_BACKUP_PROXMOX_PBS.TOKEN}'
-        - 'Accept: application/json'
+        - name: 'Authorization: PBSAPIToken'
+          value: '{$ZT_BACKUP_PROXMOX_PBS.TOKEN}'
         timeout: '{$ZT_BACKUP_PROXMOX_PBS.TIMEOUT}'
-        verify_peer: false
-        verify_host: false
+        verify_peer: 'NO'
+        verify_host: 'NO'
         history: '7d'
         value_type: 'UNSIGNED'
         description: 'Tamanho do disco informado pelo no.'
@@ -2030,11 +1999,11 @@ zabbix_export:
         url: '{$ZT_BACKUP_PROXMOX_PBS.SCHEME}://{$ZT_BACKUP_PROXMOX_PBS.HOST}:{$ZT_BACKUP_PROXMOX_PBS.PORT}/api2/json/nodes/{$ZT_BACKUP_PROXMOX_PBS.DISK.NODE}/disks/list'
         request_method: 'GET'
         headers:
-        - 'Authorization: PBSAPIToken={$ZT_BACKUP_PROXMOX_PBS.TOKEN}'
-        - 'Accept: application/json'
+        - name: 'Authorization: PBSAPIToken'
+          value: '{$ZT_BACKUP_PROXMOX_PBS.TOKEN}'
         timeout: '{$ZT_BACKUP_PROXMOX_PBS.TIMEOUT}'
-        verify_peer: false
-        verify_host: false
+        verify_peer: 'NO'
+        verify_host: 'NO'
         history: '7d'
         value_type: 'CHAR'
         description: 'Saude do disco informada pelo no.'
@@ -2058,11 +2027,11 @@ zabbix_export:
         url: '{$ZT_BACKUP_PROXMOX_PBS.SCHEME}://{$ZT_BACKUP_PROXMOX_PBS.HOST}:{$ZT_BACKUP_PROXMOX_PBS.PORT}/api2/json/nodes/{$ZT_BACKUP_PROXMOX_PBS.DISK.NODE}/disks/list'
         request_method: 'GET'
         headers:
-        - 'Authorization: PBSAPIToken={$ZT_BACKUP_PROXMOX_PBS.TOKEN}'
-        - 'Accept: application/json'
+        - name: 'Authorization: PBSAPIToken'
+          value: '{$ZT_BACKUP_PROXMOX_PBS.TOKEN}'
         timeout: '{$ZT_BACKUP_PROXMOX_PBS.TIMEOUT}'
-        verify_peer: false
-        verify_host: false
+        verify_peer: 'NO'
+        verify_host: 'NO'
         history: '7d'
         value_type: 'CHAR'
         description: 'Tipo de disco informado pelo no.'
@@ -2082,7 +2051,7 @@ zabbix_export:
       trigger_prototypes:
       - uuid: '4b926080c8714946b35a2fb01bcc9ac5'
         name: 'Proxmox PBS: disk {#DEV} health is not OK'
-        expression: '{$ZT_BACKUP_PROXMOX_PBS.HOST.STATUS}=1 and {$ZT_BACKUP_PROXMOX_PBS.CHANNEL.NATIVE}=1 and last(/zt-backup-proxmox-pbs/proxmox-pbs.disk.health[{#DEV}])<>''OK'''
+        expression: '{$ZT_BACKUP_PROXMOX_PBS.HOST.STATUS}=1 and {$ZT_BACKUP_PROXMOX_PBS.CHANNEL.NATIVE}=1 and last(/zt-backup-proxmox-pbs/proxmox-pbs.disk.health[{#DEV}])<>"OK"'
         priority: 'WARNING'
         description: 'O disco nao informou saude OK.'
         tags:
@@ -2097,15 +2066,6 @@ zabbix_export:
         dependencies:
         - name: 'Proxmox PBS: API unavailable'
           expression: 'nodata(/zt-backup-proxmox-pbs/proxmox-pbs.version,5m)=1'
-      tags:
-      - tag: 'component'
-        value: 'backup'
-      - tag: 'class'
-        value: 'backup'
-      - tag: 'source'
-        value: 'native+otex'
-      - tag: 'otex.contract'
-        value: 'proxmox_pbs.inventory.v1.0.0'
     - uuid: '501113f78dd6428e8485b86037b883d3'
       name: 'Interface discovery'
       type: 'HTTP_AGENT'
@@ -2113,12 +2073,12 @@ zabbix_export:
       url: '{$ZT_BACKUP_PROXMOX_PBS.SCHEME}://{$ZT_BACKUP_PROXMOX_PBS.HOST}:{$ZT_BACKUP_PROXMOX_PBS.PORT}/api2/json/nodes/{$ZT_BACKUP_PROXMOX_PBS.NET.NODE}/network'
       request_method: 'GET'
       headers:
-      - 'Authorization: PBSAPIToken={$ZT_BACKUP_PROXMOX_PBS.TOKEN}'
-      - 'Accept: application/json'
+      - name: 'Authorization: PBSAPIToken'
+        value: '{$ZT_BACKUP_PROXMOX_PBS.TOKEN}'
       timeout: '{$ZT_BACKUP_PROXMOX_PBS.TIMEOUT}'
       delay: '{$ZT_BACKUP_PROXMOX_PBS.LLD.DELAY}'
-      verify_peer: false
-      verify_host: false
+      verify_peer: 'NO'
+      verify_host: 'NO'
       filter:
         evaltype: 'AND'
         conditions:
@@ -2140,11 +2100,11 @@ zabbix_export:
         url: '{$ZT_BACKUP_PROXMOX_PBS.SCHEME}://{$ZT_BACKUP_PROXMOX_PBS.HOST}:{$ZT_BACKUP_PROXMOX_PBS.PORT}/api2/json/nodes/{$ZT_BACKUP_PROXMOX_PBS.NET.NODE}/network'
         request_method: 'GET'
         headers:
-        - 'Authorization: PBSAPIToken={$ZT_BACKUP_PROXMOX_PBS.TOKEN}'
-        - 'Accept: application/json'
+        - name: 'Authorization: PBSAPIToken'
+          value: '{$ZT_BACKUP_PROXMOX_PBS.TOKEN}'
         timeout: '{$ZT_BACKUP_PROXMOX_PBS.TIMEOUT}'
-        verify_peer: false
-        verify_host: false
+        verify_peer: 'NO'
+        verify_host: 'NO'
         history: '7d'
         value_type: 'CHAR'
         description: 'Endereco da interface.'
@@ -2168,11 +2128,11 @@ zabbix_export:
         url: '{$ZT_BACKUP_PROXMOX_PBS.SCHEME}://{$ZT_BACKUP_PROXMOX_PBS.HOST}:{$ZT_BACKUP_PROXMOX_PBS.PORT}/api2/json/nodes/{$ZT_BACKUP_PROXMOX_PBS.NET.NODE}/network'
         request_method: 'GET'
         headers:
-        - 'Authorization: PBSAPIToken={$ZT_BACKUP_PROXMOX_PBS.TOKEN}'
-        - 'Accept: application/json'
+        - name: 'Authorization: PBSAPIToken'
+          value: '{$ZT_BACKUP_PROXMOX_PBS.TOKEN}'
         timeout: '{$ZT_BACKUP_PROXMOX_PBS.TIMEOUT}'
-        verify_peer: false
-        verify_host: false
+        verify_peer: 'NO'
+        verify_host: 'NO'
         history: '7d'
         value_type: 'CHAR'
         description: 'Tipo da interface.'
@@ -2190,166 +2150,85 @@ zabbix_export:
         - tag: 'otex.contract'
           value: 'proxmox_pbs.inventory.v1.0.0'
       trigger_prototypes: []
-      tags:
-      - tag: 'component'
-        value: 'backup'
-      - tag: 'class'
-        value: 'backup'
-      - tag: 'source'
-        value: 'native+otex'
-      - tag: 'otex.contract'
-        value: 'proxmox_pbs.inventory.v1.0.0'
-    triggers:
-    - uuid: '94302da0d80847ac8ea772762ea7ee7e'
-      name: 'Proxmox PBS: API unavailable'
-      expression: 'nodata(/zt-backup-proxmox-pbs/proxmox-pbs.version,5m)=1'
-      priority: 'HIGH'
-      description: 'A API do Proxmox Backup Server nao respondeu nos ultimos 5 minutos.'
-      tags:
-      - tag: 'component'
-        value: 'backup'
-      - tag: 'class'
-        value: 'backup'
-      - tag: 'source'
-        value: 'native+otex'
-      - tag: 'otex.contract'
-        value: 'proxmox_pbs.inventory.v1.0.0'
-    - uuid: 'e9ba24e3621d49e7aefd604839c800a4'
-      name: 'Proxmox PBS: high CPU utilization'
-      expression: '{$ZT_BACKUP_PROXMOX_PBS.HOST.STATUS}=1 and {$ZT_BACKUP_PROXMOX_PBS.CHANNEL.NATIVE}=1 and avg(/zt-backup-proxmox-pbs/proxmox-pbs.server.cpu,5m)>{$ZT_BACKUP_PROXMOX_PBS.CPU.HIGH}'
-      priority: 'WARNING'
-      description: 'Media de uso de CPU do servidor PBS acima do limite configurado.'
-      tags:
-      - tag: 'component'
-        value: 'backup'
-      - tag: 'class'
-        value: 'backup'
-      - tag: 'source'
-        value: 'native+otex'
-      - tag: 'otex.contract'
-        value: 'proxmox_pbs.inventory.v1.0.0'
-      dependencies:
-      - name: 'Proxmox PBS: API unavailable'
-        expression: 'nodata(/zt-backup-proxmox-pbs/proxmox-pbs.version,5m)=1'
-    - uuid: '0d514aebe54940bc8af8b869712198c1'
-      name: 'Proxmox PBS: high memory utilization'
-      expression: '{$ZT_BACKUP_PROXMOX_PBS.HOST.STATUS}=1 and {$ZT_BACKUP_PROXMOX_PBS.CHANNEL.NATIVE}=1 and avg(/zt-backup-proxmox-pbs/proxmox-pbs.server.memory.util,5m)>{$ZT_BACKUP_PROXMOX_PBS.MEMORY.HIGH}'
-      priority: 'WARNING'
-      description: 'Media de uso de memoria do servidor PBS acima do limite configurado.'
-      tags:
-      - tag: 'component'
-        value: 'backup'
-      - tag: 'class'
-        value: 'backup'
-      - tag: 'source'
-        value: 'native+otex'
-      - tag: 'otex.contract'
-        value: 'proxmox_pbs.inventory.v1.0.0'
-      dependencies:
-      - name: 'Proxmox PBS: API unavailable'
-        expression: 'nodata(/zt-backup-proxmox-pbs/proxmox-pbs.version,5m)=1'
-    - uuid: '81c73c54eafd484785b1bcf34fc15153'
-      name: 'Proxmox PBS: datastore almost full'
-      expression: '{$ZT_BACKUP_PROXMOX_PBS.HOST.STATUS}=1 and {$ZT_BACKUP_PROXMOX_PBS.CHANNEL.NATIVE}=1 and (avg(/zt-backup-proxmox-pbs/proxmox-pbs.datastore.used,5m)/last(/zt-backup-proxmox-pbs/proxmox-pbs.datastore.total)*100>{$ZT_BACKUP_PROXMOX_PBS.STORAGE.HIGH})'
-      priority: 'HIGH'
-      description: 'Espaco usado agregado dos datastores acima do limite configurado.'
-      tags:
-      - tag: 'component'
-        value: 'backup'
-      - tag: 'class'
-        value: 'backup'
-      - tag: 'source'
-        value: 'native+otex'
-      - tag: 'otex.contract'
-        value: 'proxmox_pbs.inventory.v1.0.0'
-      dependencies:
-      - name: 'Proxmox PBS: API unavailable'
-        expression: 'nodata(/zt-backup-proxmox-pbs/proxmox-pbs.version,5m)=1'
-    - uuid: 'c52082515da3492e9a71664027b3e005'
-      name: 'Proxmox PBS: task failed recently'
-      expression: '{$ZT_BACKUP_PROXMOX_PBS.HOST.STATUS}=1 and {$ZT_BACKUP_PROXMOX_PBS.CHANNEL.NATIVE}=1 and avg(/zt-backup-proxmox-pbs/proxmox-pbs.tasks.failed,{$ZT_BACKUP_PROXMOX_PBS.TASK.FAILURE.WINDOW})>0'
-      priority: 'WARNING'
-      description: 'Tarefas do PBS falharam na janela configurada.'
-      tags:
-      - tag: 'component'
-        value: 'backup'
-      - tag: 'class'
-        value: 'backup'
-      - tag: 'source'
-        value: 'native+otex'
-      - tag: 'otex.contract'
-        value: 'proxmox_pbs.inventory.v1.0.0'
-      dependencies:
-      - name: 'Proxmox PBS: API unavailable'
-        expression: 'nodata(/zt-backup-proxmox-pbs/proxmox-pbs.version,5m)=1'
-    - uuid: '67ac4eb39c9f4d73be8d81b165849009'
-      name: 'Proxmox PBS: no recent backup'
-      expression: '{$ZT_BACKUP_PROXMOX_PBS.HOST.STATUS}=1 and {$ZT_BACKUP_PROXMOX_PBS.CHANNEL.NATIVE}=1 and nodata(/zt-backup-proxmox-pbs/proxmox-pbs.backup.recent.global,{$ZT_BACKUP_PROXMOX_PBS.BACKUP.MAX.AGE})=1'
-      priority: 'HIGH'
-      description: 'Nenhum backup recente foi encontrado no datastore configurado.'
-      tags:
-      - tag: 'component'
-        value: 'backup'
-      - tag: 'class'
-        value: 'backup'
-      - tag: 'source'
-        value: 'native+otex'
-      - tag: 'otex.contract'
-        value: 'proxmox_pbs.inventory.v1.0.0'
-      dependencies:
-      - name: 'Proxmox PBS: API unavailable'
-        expression: 'nodata(/zt-backup-proxmox-pbs/proxmox-pbs.version,5m)=1'
-    - uuid: '110fda25e9904deb91c8e02e84573044'
-      name: 'Proxmox PBS: verify job failed'
-      expression: '{$ZT_BACKUP_PROXMOX_PBS.HOST.STATUS}=1 and {$ZT_BACKUP_PROXMOX_PBS.CHANNEL.NATIVE}=1 and last(/zt-backup-proxmox-pbs/proxmox-pbs.verify.failed)>0'
-      priority: 'HIGH'
-      description: 'Pelo menos um verify job terminou com estado diferente de ok.'
-      tags:
-      - tag: 'component'
-        value: 'backup'
-      - tag: 'class'
-        value: 'backup'
-      - tag: 'source'
-        value: 'native+otex'
-      - tag: 'otex.contract'
-        value: 'proxmox_pbs.inventory.v1.0.0'
-      dependencies:
-      - name: 'Proxmox PBS: API unavailable'
-        expression: 'nodata(/zt-backup-proxmox-pbs/proxmox-pbs.version,5m)=1'
-    - uuid: '302d4d5c214d49f4ae78adfd31091902'
-      name: 'Proxmox PBS: sync job failed'
-      expression: '{$ZT_BACKUP_PROXMOX_PBS.HOST.STATUS}=1 and {$ZT_BACKUP_PROXMOX_PBS.CHANNEL.NATIVE}=1 and last(/zt-backup-proxmox-pbs/proxmox-pbs.sync.failed)>0'
-      priority: 'WARNING'
-      description: 'Pelo menos um sync job terminou com estado diferente de ok.'
-      tags:
-      - tag: 'component'
-        value: 'backup'
-      - tag: 'class'
-        value: 'backup'
-      - tag: 'source'
-        value: 'native+otex'
-      - tag: 'otex.contract'
-        value: 'proxmox_pbs.inventory.v1.0.0'
-      dependencies:
-      - name: 'Proxmox PBS: API unavailable'
-        expression: 'nodata(/zt-backup-proxmox-pbs/proxmox-pbs.version,5m)=1'
-    - uuid: '9eb83db4d9d042ee974771bf08611502'
-      name: 'Proxmox PBS: garbage collection failed'
-      expression: '{$ZT_BACKUP_PROXMOX_PBS.HOST.STATUS}=1 and {$ZT_BACKUP_PROXMOX_PBS.CHANNEL.NATIVE}=1 and last(/zt-backup-proxmox-pbs/proxmox-pbs.gc.failed)>0'
-      priority: 'HIGH'
-      description: 'Pelo menos uma tarefa de garbage collection terminou com erro.'
-      tags:
-      - tag: 'component'
-        value: 'backup'
-      - tag: 'class'
-        value: 'backup'
-      - tag: 'source'
-        value: 'native+otex'
-      - tag: 'otex.contract'
-        value: 'proxmox_pbs.inventory.v1.0.0'
-      dependencies:
-      - name: 'Proxmox PBS: API unavailable'
-        expression: 'nodata(/zt-backup-proxmox-pbs/proxmox-pbs.version,5m)=1'
+    - uuid: 'f76ed1ea8c13482eb3d1f10d7cc182e3'
+      name: 'OTEX Datastore discovery'
+      type: 'TRAP'
+      key: 'otex.datastore.discovery'
+      allowed_hosts: '{$TRAPPER.ALLOWED_HOSTS}'
+      description: 'Descoberta OTEX via otex.datastore.discovery.'
+      item_prototypes:
+      - uuid: '8831cd71900b4600b3eafdd18ca85475'
+        name: 'OTEX Datastore [{#OTEX_NAME}]: total'
+        type: 'TRAP'
+        key: 'otex.datastore.total_bytes[{#OTEX_ID}]'
+        value_type: 'FLOAT'
+        units: 'B'
+        description: 'Metrica OTEX otex.datastore.total_bytes[{#OTEX_ID}].'
+        allowed_hosts: '{$TRAPPER.ALLOWED_HOSTS}'
+        tags:
+        - tag: 'source'
+          value: 'otex'
+        - tag: 'contract'
+          value: 'otex'
+      - uuid: 'df06baceca3a4dc5a95f6b48330ae14e'
+        name: 'OTEX Datastore [{#OTEX_NAME}]: usado'
+        type: 'TRAP'
+        key: 'otex.datastore.used_bytes[{#OTEX_ID}]'
+        value_type: 'FLOAT'
+        units: 'B'
+        description: 'Metrica OTEX otex.datastore.used_bytes[{#OTEX_ID}].'
+        allowed_hosts: '{$TRAPPER.ALLOWED_HOSTS}'
+        tags:
+        - tag: 'source'
+          value: 'otex'
+        - tag: 'contract'
+          value: 'otex'
+      - uuid: '1d07672118a34d0b99e0bd2dc8fa24cb'
+        name: 'OTEX Datastore [{#OTEX_NAME}]: disponível'
+        type: 'TRAP'
+        key: 'otex.datastore.available_bytes[{#OTEX_ID}]'
+        value_type: 'FLOAT'
+        units: 'B'
+        description: 'Metrica OTEX otex.datastore.available_bytes[{#OTEX_ID}].'
+        allowed_hosts: '{$TRAPPER.ALLOWED_HOSTS}'
+        tags:
+        - tag: 'source'
+          value: 'otex'
+        - tag: 'contract'
+          value: 'otex'
+      - uuid: 'a231ab48b233479f968c7b367eacbf58'
+        name: 'OTEX Datastore [{#OTEX_NAME}]: grupos VM'
+        type: 'TRAP'
+        key: 'otex.datastore.groups_vm[{#OTEX_ID}]'
+        value_type: 'FLOAT'
+        units: ''
+        description: 'Metrica OTEX otex.datastore.groups_vm[{#OTEX_ID}].'
+        allowed_hosts: '{$TRAPPER.ALLOWED_HOSTS}'
+        tags:
+        - tag: 'source'
+          value: 'otex'
+        - tag: 'contract'
+          value: 'otex'
+      lld_macro_paths:
+      - lld_macro: '{#OTEX_ID}'
+        path: '$.id'
+      - lld_macro: '{#OTEX_NAME}'
+        path: '$.name'
+      - lld_macro: '{#OTEX_BACKEND_TYPE}'
+        path: '$.backend_type'
+      - lld_macro: '{#OTEX_MOUNT_STATUS}'
+        path: '$.mount_status'
+      filter:
+        evaltype: 'AND'
+        conditions:
+        - macro: '{#OTEX_ID}'
+          value: '.*'
+        - macro: '{#OTEX_NAME}'
+          value: '.*'
+        - macro: '{#OTEX_BACKEND_TYPE}'
+          value: '.*'
+        - macro: '{#OTEX_MOUNT_STATUS}'
+          value: '.*'
     macros:
     - macro: '{$ZT_BACKUP_PROXMOX_PBS.HOST.STATUS}'
       value: '1'
@@ -2498,6 +2377,12 @@ zabbix_export:
     - macro: '{$ZT_BACKUP_PROXMOX_PBS.API.URL}'
       value: ''
       description: 'Endpoint HTTP/JSON OTEX opcional. Vazio por padrao.'
+    - macro: '{$CHANNEL.OTEX.ZABBIX}'
+      value: '1'
+      description: 'Habilita itens/LLDs alimentados pelo Zabbix sender do OTEX.'
+    - macro: '{$TRAPPER.ALLOWED_HOSTS}'
+      value: ''
+      description: 'Origens autorizadas a enviar traps OTEX; sobrescrever no host.'
     tags:
     - tag: 'component'
       value: 'backup'
@@ -2507,3 +2392,157 @@ zabbix_export:
       value: 'native+otex'
     - tag: 'otex.contract'
       value: 'proxmox_pbs.inventory.v1.0.0'
+    vendor:
+      name: 'rsdenck/zt'
+      version: '1.0.0'
+  triggers:
+  - uuid: '94302da0d80847ac8ea772762ea7ee7e'
+    name: 'Proxmox PBS: API unavailable'
+    expression: 'nodata(/zt-backup-proxmox-pbs/proxmox-pbs.version,5m)=1'
+    priority: 'HIGH'
+    description: 'A API do Proxmox Backup Server nao respondeu nos ultimos 5 minutos.'
+    tags:
+    - tag: 'component'
+      value: 'backup'
+    - tag: 'class'
+      value: 'backup'
+    - tag: 'source'
+      value: 'native+otex'
+    - tag: 'otex.contract'
+      value: 'proxmox_pbs.inventory.v1.0.0'
+  - uuid: 'e9ba24e3621d49e7aefd604839c800a4'
+    name: 'Proxmox PBS: high CPU utilization'
+    expression: '{$ZT_BACKUP_PROXMOX_PBS.HOST.STATUS}=1 and {$ZT_BACKUP_PROXMOX_PBS.CHANNEL.NATIVE}=1 and avg(/zt-backup-proxmox-pbs/proxmox-pbs.server.cpu,5m)>{$ZT_BACKUP_PROXMOX_PBS.CPU.HIGH}'
+    priority: 'WARNING'
+    description: 'Media de uso de CPU do servidor PBS acima do limite configurado.'
+    tags:
+    - tag: 'component'
+      value: 'backup'
+    - tag: 'class'
+      value: 'backup'
+    - tag: 'source'
+      value: 'native+otex'
+    - tag: 'otex.contract'
+      value: 'proxmox_pbs.inventory.v1.0.0'
+    dependencies:
+    - name: 'Proxmox PBS: API unavailable'
+      expression: 'nodata(/zt-backup-proxmox-pbs/proxmox-pbs.version,5m)=1'
+  - uuid: '0d514aebe54940bc8af8b869712198c1'
+    name: 'Proxmox PBS: high memory utilization'
+    expression: '{$ZT_BACKUP_PROXMOX_PBS.HOST.STATUS}=1 and {$ZT_BACKUP_PROXMOX_PBS.CHANNEL.NATIVE}=1 and avg(/zt-backup-proxmox-pbs/proxmox-pbs.server.memory.util,5m)>{$ZT_BACKUP_PROXMOX_PBS.MEMORY.HIGH}'
+    priority: 'WARNING'
+    description: 'Media de uso de memoria do servidor PBS acima do limite configurado.'
+    tags:
+    - tag: 'component'
+      value: 'backup'
+    - tag: 'class'
+      value: 'backup'
+    - tag: 'source'
+      value: 'native+otex'
+    - tag: 'otex.contract'
+      value: 'proxmox_pbs.inventory.v1.0.0'
+    dependencies:
+    - name: 'Proxmox PBS: API unavailable'
+      expression: 'nodata(/zt-backup-proxmox-pbs/proxmox-pbs.version,5m)=1'
+  - uuid: '81c73c54eafd484785b1bcf34fc15153'
+    name: 'Proxmox PBS: datastore almost full'
+    expression: '{$ZT_BACKUP_PROXMOX_PBS.HOST.STATUS}=1 and {$ZT_BACKUP_PROXMOX_PBS.CHANNEL.NATIVE}=1 and (avg(/zt-backup-proxmox-pbs/proxmox-pbs.datastore.used,5m)/last(/zt-backup-proxmox-pbs/proxmox-pbs.datastore.total)*100>{$ZT_BACKUP_PROXMOX_PBS.STORAGE.HIGH})'
+    priority: 'HIGH'
+    description: 'Espaco usado agregado dos datastores acima do limite configurado.'
+    tags:
+    - tag: 'component'
+      value: 'backup'
+    - tag: 'class'
+      value: 'backup'
+    - tag: 'source'
+      value: 'native+otex'
+    - tag: 'otex.contract'
+      value: 'proxmox_pbs.inventory.v1.0.0'
+    dependencies:
+    - name: 'Proxmox PBS: API unavailable'
+      expression: 'nodata(/zt-backup-proxmox-pbs/proxmox-pbs.version,5m)=1'
+  - uuid: 'c52082515da3492e9a71664027b3e005'
+    name: 'Proxmox PBS: task failed recently'
+    expression: '{$ZT_BACKUP_PROXMOX_PBS.HOST.STATUS}=1 and {$ZT_BACKUP_PROXMOX_PBS.CHANNEL.NATIVE}=1 and avg(/zt-backup-proxmox-pbs/proxmox-pbs.tasks.failed,{$ZT_BACKUP_PROXMOX_PBS.TASK.FAILURE.WINDOW})>0'
+    priority: 'WARNING'
+    description: 'Tarefas do PBS falharam na janela configurada.'
+    tags:
+    - tag: 'component'
+      value: 'backup'
+    - tag: 'class'
+      value: 'backup'
+    - tag: 'source'
+      value: 'native+otex'
+    - tag: 'otex.contract'
+      value: 'proxmox_pbs.inventory.v1.0.0'
+    dependencies:
+    - name: 'Proxmox PBS: API unavailable'
+      expression: 'nodata(/zt-backup-proxmox-pbs/proxmox-pbs.version,5m)=1'
+  - uuid: '67ac4eb39c9f4d73be8d81b165849009'
+    name: 'Proxmox PBS: no recent backup'
+    expression: '{$ZT_BACKUP_PROXMOX_PBS.HOST.STATUS}=1 and {$ZT_BACKUP_PROXMOX_PBS.CHANNEL.NATIVE}=1 and nodata(/zt-backup-proxmox-pbs/proxmox-pbs.backup.recent.global,{$ZT_BACKUP_PROXMOX_PBS.BACKUP.MAX.AGE})=1'
+    priority: 'HIGH'
+    description: 'Nenhum backup recente foi encontrado no datastore configurado.'
+    tags:
+    - tag: 'component'
+      value: 'backup'
+    - tag: 'class'
+      value: 'backup'
+    - tag: 'source'
+      value: 'native+otex'
+    - tag: 'otex.contract'
+      value: 'proxmox_pbs.inventory.v1.0.0'
+    dependencies:
+    - name: 'Proxmox PBS: API unavailable'
+      expression: 'nodata(/zt-backup-proxmox-pbs/proxmox-pbs.version,5m)=1'
+  - uuid: '110fda25e9904deb91c8e02e84573044'
+    name: 'Proxmox PBS: verify job failed'
+    expression: '{$ZT_BACKUP_PROXMOX_PBS.HOST.STATUS}=1 and {$ZT_BACKUP_PROXMOX_PBS.CHANNEL.NATIVE}=1 and last(/zt-backup-proxmox-pbs/proxmox-pbs.verify.failed)>0'
+    priority: 'HIGH'
+    description: 'Pelo menos um verify job terminou com estado diferente de ok.'
+    tags:
+    - tag: 'component'
+      value: 'backup'
+    - tag: 'class'
+      value: 'backup'
+    - tag: 'source'
+      value: 'native+otex'
+    - tag: 'otex.contract'
+      value: 'proxmox_pbs.inventory.v1.0.0'
+    dependencies:
+    - name: 'Proxmox PBS: API unavailable'
+      expression: 'nodata(/zt-backup-proxmox-pbs/proxmox-pbs.version,5m)=1'
+  - uuid: '302d4d5c214d49f4ae78adfd31091902'
+    name: 'Proxmox PBS: sync job failed'
+    expression: '{$ZT_BACKUP_PROXMOX_PBS.HOST.STATUS}=1 and {$ZT_BACKUP_PROXMOX_PBS.CHANNEL.NATIVE}=1 and last(/zt-backup-proxmox-pbs/proxmox-pbs.sync.failed)>0'
+    priority: 'WARNING'
+    description: 'Pelo menos um sync job terminou com estado diferente de ok.'
+    tags:
+    - tag: 'component'
+      value: 'backup'
+    - tag: 'class'
+      value: 'backup'
+    - tag: 'source'
+      value: 'native+otex'
+    - tag: 'otex.contract'
+      value: 'proxmox_pbs.inventory.v1.0.0'
+    dependencies:
+    - name: 'Proxmox PBS: API unavailable'
+      expression: 'nodata(/zt-backup-proxmox-pbs/proxmox-pbs.version,5m)=1'
+  - uuid: '9eb83db4d9d042ee974771bf08611502'
+    name: 'Proxmox PBS: garbage collection failed'
+    expression: '{$ZT_BACKUP_PROXMOX_PBS.HOST.STATUS}=1 and {$ZT_BACKUP_PROXMOX_PBS.CHANNEL.NATIVE}=1 and last(/zt-backup-proxmox-pbs/proxmox-pbs.gc.failed)>0'
+    priority: 'HIGH'
+    description: 'Pelo menos uma tarefa de garbage collection terminou com erro.'
+    tags:
+    - tag: 'component'
+      value: 'backup'
+    - tag: 'class'
+      value: 'backup'
+    - tag: 'source'
+      value: 'native+otex'
+    - tag: 'otex.contract'
+      value: 'proxmox_pbs.inventory.v1.0.0'
+    dependencies:
+    - name: 'Proxmox PBS: API unavailable'
+      expression: 'nodata(/zt-backup-proxmox-pbs/proxmox-pbs.version,5m)=1'
