@@ -30,6 +30,8 @@ A regra completa está em [`docs/standards/naming.md`](docs/standards/naming.md)
 | --- | --- | --- |
 | `zt-ct-podman` | `ztg-container/podman` | ativo |
 | `zt-os-linux` | `ztg-os/linux` | ativo |
+| `zt-virt-proxmox-ve` | `ztg-virt/proxmox` | ativo |
+| `zt-backup-proxmox-pbs` | `ztg-backup/proxmox` | ativo |
 | `zt-sec-linux` | `ztg-sec/linux` | reservado, sem contrato definido |
 
 `zt-sec-linux` é apenas um nome canônico reservado no catálogo: não há template criado até existir contrato de telemetria validado, e não devem ser inventadas métricas para ele. As demais correspondências, incluindo os itens planejados, estão no catálogo oficial.
@@ -53,6 +55,12 @@ zt/
 │   │   └── examples/
 │   └── os/
 │       └── zt-os-linux.yaml
+│   ├── virt/
+│   │   ├── README.md
+│   │   └── zt-virt-proxmox-ve.yaml
+│   └── backup/
+│       ├── README.md
+│       └── zt-backup-proxmox-pbs.yaml
 ├── tools/
 │   ├── generate_zt_ct_podman.py
 │   └── generate_zt_os_linux.py

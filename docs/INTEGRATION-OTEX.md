@@ -22,8 +22,8 @@ O catálogo completo, com grupos e estados, está em [`standards/template-catalo
 | zt-stg-iscsi | otex-iscsi | planejado | nao definido |
 | zt-ct-docker | otex-docker | planejado | nao definido |
 | zt-ct-kubernetes | otex-kubernetes | planejado | nao definido |
-| zt-virt-proxmox-ve | otex-proxmox-ve | planejado | nao definido |
-| zt-backup-proxmox-pbs | otex-proxmox-pbs | planejado | nao definido |
+| zt-virt-proxmox-ve | otex-proxmox-ve | ativo | proxmox_ve.inventory.v1.0.0 |
+| zt-backup-proxmox-pbs | otex-proxmox-pbs | ativo | proxmox_pbs.inventory.v1.0.0 |
 | zt-sec-zeek | otex-zeek | planejado | nao definido |
 | zt-sec-suricata | otex-suricata | planejado | nao definido |
 | zt-db-pgsql | otex-postgresql | planejado | nao definido |

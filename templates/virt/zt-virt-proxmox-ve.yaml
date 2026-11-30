@@ -1,0 +1,2226 @@
+zabbix_export:
+  version: '8.0'
+  template_groups:
+  - uuid: '33b324fe190b4fd6b2888d3c3607c051'
+    name: 'ztg-virt/proxmox'
+  templates:
+  - uuid: '8a9dea04c1e142efb2a55e0e9c23cc41'
+    template: 'zt-virt-proxmox-ve'
+    name: 'Proxmox VE by native API and OTEX'
+    description: 'Observabilidade do Proxmox VE via API REST nativa com HTTP Agent e JSONPath. Gerado por tools/generate_zt_virt_proxmox_ve.py; nao editar UUIDs manualmente.'
+    version: '1.0.0'
+    groups:
+    - name: 'ztg-virt/proxmox'
+    items:
+    - uuid: 'd713e2b9cc724d83844e65e0c057f959'
+      name: 'Proxmox VE version'
+      type: 'HTTP_AGENT'
+      key: 'proxmox.ve.version'
+      url: '{$ZT_VIRT_PROXMOX_VE.SCHEME}://{$ZT_VIRT_PROXMOX_VE.HOST}:{$ZT_VIRT_PROXMOX_VE.PORT}/api2/json/version'
+      request_method: 'GET'
+      headers:
+      - 'Authorization: PVEAPIToken={$ZT_VIRT_PROXMOX_VE.TOKEN}'
+      - 'Accept: application/json'
+      timeout: '{$ZT_VIRT_PROXMOX_VE.TIMEOUT}'
+      verify_peer: false
+      verify_host: false
+      history: '7d'
+      value_type: 'CHAR'
+      description: 'Versao da API do Proxmox VE. Tambem serve como sinal de disponibilidade.'
+      preprocessing:
+      - type: 'JSONPATH'
+        parameters:
+        - '$.data.version'
+      tags:
+      - tag: 'component'
+        value: 'virt'
+      - tag: 'class'
+        value: 'virtualization'
+      - tag: 'source'
+        value: 'native+otex'
+      - tag: 'otex.contract'
+        value: 'proxmox_ve.inventory.v1.0.0'
+    - uuid: '116fa2b1c5224e70a4419e390d21249b'
+      name: 'Proxmox VE API availability'
+      type: 'HTTP_AGENT'
+      key: 'proxmox.ve.api.availability'
+      url: '{$ZT_VIRT_PROXMOX_VE.SCHEME}://{$ZT_VIRT_PROXMOX_VE.HOST}:{$ZT_VIRT_PROXMOX_VE.PORT}/api2/json/version'
+      request_method: 'GET'
+      headers:
+      - 'Authorization: PVEAPIToken={$ZT_VIRT_PROXMOX_VE.TOKEN}'
+      - 'Accept: application/json'
+      timeout: '{$ZT_VIRT_PROXMOX_VE.TIMEOUT}'
+      verify_peer: false
+      verify_host: false
+      history: '7d'
+      value_type: 'UNSIGNED'
+      description: 'Valor 1 quando a API responde com uma versao.'
+      preprocessing:
+      - type: 'JSONPATH'
+        parameters:
+        - '$.data.version'
+      - type: 'JAVASCRIPT'
+        parameters:
+        - 'var s = String(value); return s.length > 0 ? 1 : 0;'
+      tags:
+      - tag: 'component'
+        value: 'virt'
+      - tag: 'class'
+        value: 'virtualization'
+      - tag: 'source'
+        value: 'native+otex'
+      - tag: 'otex.contract'
+        value: 'proxmox_ve.inventory.v1.0.0'
+    - uuid: 'ce28c480f8fb4968a5121273d0407fd6'
+      name: 'Cluster quorum'
+      type: 'HTTP_AGENT'
+      key: 'proxmox.ve.cluster.quorum'
+      url: '{$ZT_VIRT_PROXMOX_VE.SCHEME}://{$ZT_VIRT_PROXMOX_VE.HOST}:{$ZT_VIRT_PROXMOX_VE.PORT}/api2/json/cluster/status'
+      request_method: 'GET'
+      headers:
+      - 'Authorization: PVEAPIToken={$ZT_VIRT_PROXMOX_VE.TOKEN}'
+      - 'Accept: application/json'
+      timeout: '{$ZT_VIRT_PROXMOX_VE.TIMEOUT}'
+      verify_peer: false
+      verify_host: false
+      history: '7d'
+      value_type: 'UNSIGNED'
+      description: 'Quorum do cluster. Valor 1 indica quorum ativo.'
+      preprocessing:
+      - type: 'JSONPATH'
+        parameters:
+        - '$.data'
+      - type: 'JAVASCRIPT'
+        parameters:
+        - |
+          var a = JSON.parse(value);
+          if (!Array.isArray(a)) { return 0; }
+          for (var i = 0; i < a.length; i++) {
+            if (a[i] && a[i].type === 'cluster') { return Number(a[i].quorum || 0); }
+          }
+          return 0;
+      tags:
+      - tag: 'component'
+        value: 'virt'
+      - tag: 'class'
+        value: 'virtualization'
+      - tag: 'source'
+        value: 'native+otex'
+      - tag: 'otex.contract'
+        value: 'proxmox_ve.inventory.v1.0.0'
+    - uuid: 'fd05e2da116b4b4f9c8753b9840fd76a'
+      name: 'Cluster CPU utilization'
+      type: 'HTTP_AGENT'
+      key: 'proxmox.ve.cluster.cpu'
+      url: '{$ZT_VIRT_PROXMOX_VE.SCHEME}://{$ZT_VIRT_PROXMOX_VE.HOST}:{$ZT_VIRT_PROXMOX_VE.PORT}/api2/json/cluster/resources?type=node'
+      request_method: 'GET'
+      headers:
+      - 'Authorization: PVEAPIToken={$ZT_VIRT_PROXMOX_VE.TOKEN}'
+      - 'Accept: application/json'
+      timeout: '{$ZT_VIRT_PROXMOX_VE.TIMEOUT}'
+      verify_peer: false
+      verify_host: false
+      history: '7d'
+      value_type: 'FLOAT'
+      description: 'Utilizacao media de CPU entre os nos do cluster.'
+      units: '%'
+      preprocessing:
+      - type: 'JSONPATH'
+        parameters:
+        - '$.data[*].cpu'
+      - type: 'JAVASCRIPT'
+        parameters:
+        - |
+          var a = JSON.parse(value);
+          if (!Array.isArray(a) || a.length === 0) { return 0; }
+          var sum = 0;
+          for (var i = 0; i < a.length; i++) { sum += Number(a[i] || 0); }
+          return sum / a.length;
+      tags:
+      - tag: 'component'
+        value: 'virt'
+      - tag: 'class'
+        value: 'virtualization'
+      - tag: 'source'
+        value: 'native+otex'
+      - tag: 'otex.contract'
+        value: 'proxmox_ve.inventory.v1.0.0'
+    - uuid: 'ccfef2bf70b546b4846a33a63ae4af06'
+      name: 'Cluster memory utilization'
+      type: 'HTTP_AGENT'
+      key: 'proxmox.ve.cluster.memory.util'
+      url: '{$ZT_VIRT_PROXMOX_VE.SCHEME}://{$ZT_VIRT_PROXMOX_VE.HOST}:{$ZT_VIRT_PROXMOX_VE.PORT}/api2/json/cluster/resources?type=node'
+      request_method: 'GET'
+      headers:
+      - 'Authorization: PVEAPIToken={$ZT_VIRT_PROXMOX_VE.TOKEN}'
+      - 'Accept: application/json'
+      timeout: '{$ZT_VIRT_PROXMOX_VE.TIMEOUT}'
+      verify_peer: false
+      verify_host: false
+      history: '7d'
+      value_type: 'FLOAT'
+      description: 'Utilizacao de memoria agregada dos nos do cluster.'
+      units: '%'
+      preprocessing:
+      - type: 'JSONPATH'
+        parameters:
+        - '$.data'
+      - type: 'JAVASCRIPT'
+        parameters:
+        - |
+          var a = JSON.parse(value);
+          if (!Array.isArray(a)) { return 0; }
+          var used = 0, total = 0;
+          for (var i = 0; i < a.length; i++) {
+            used += Number(a[i].mem || 0);
+            total += Number(a[i].maxmem || 0);
+          }
+          return total > 0 ? used / total * 100 : 0;
+      tags:
+      - tag: 'component'
+        value: 'virt'
+      - tag: 'class'
+        value: 'virtualization'
+      - tag: 'source'
+        value: 'native+otex'
+      - tag: 'otex.contract'
+        value: 'proxmox_ve.inventory.v1.0.0'
+    - uuid: 'b332e25c2bce456a9b10d79ec75e4281'
+      name: 'Cluster nodes'
+      type: 'HTTP_AGENT'
+      key: 'proxmox.ve.cluster.nodes.total'
+      url: '{$ZT_VIRT_PROXMOX_VE.SCHEME}://{$ZT_VIRT_PROXMOX_VE.HOST}:{$ZT_VIRT_PROXMOX_VE.PORT}/api2/json/cluster/resources?type=node'
+      request_method: 'GET'
+      headers:
+      - 'Authorization: PVEAPIToken={$ZT_VIRT_PROXMOX_VE.TOKEN}'
+      - 'Accept: application/json'
+      timeout: '{$ZT_VIRT_PROXMOX_VE.TIMEOUT}'
+      verify_peer: false
+      verify_host: false
+      history: '7d'
+      value_type: 'UNSIGNED'
+      description: 'Quantidade de nos descobertos no cluster.'
+      units: 'count'
+      preprocessing:
+      - type: 'JSONPATH'
+        parameters:
+        - '$.data'
+      - type: 'JAVASCRIPT'
+        parameters:
+        - |
+          var a = JSON.parse(value);
+          if (!Array.isArray(a)) { return 0; }
+          return a.length;
+      tags:
+      - tag: 'component'
+        value: 'virt'
+      - tag: 'class'
+        value: 'virtualization'
+      - tag: 'source'
+        value: 'native+otex'
+      - tag: 'otex.contract'
+        value: 'proxmox_ve.inventory.v1.0.0'
+    - uuid: 'c085144b214d4a3ebd814a59ffbdc237'
+      name: 'Failed cluster tasks'
+      type: 'HTTP_AGENT'
+      key: 'proxmox.ve.cluster.tasks.failed'
+      url: '{$ZT_VIRT_PROXMOX_VE.SCHEME}://{$ZT_VIRT_PROXMOX_VE.HOST}:{$ZT_VIRT_PROXMOX_VE.PORT}/api2/json/cluster/tasks'
+      request_method: 'GET'
+      headers:
+      - 'Authorization: PVEAPIToken={$ZT_VIRT_PROXMOX_VE.TOKEN}'
+      - 'Accept: application/json'
+      timeout: '{$ZT_VIRT_PROXMOX_VE.TIMEOUT}'
+      verify_peer: false
+      verify_host: false
+      history: '7d'
+      value_type: 'UNSIGNED'
+      description: 'Quantidade de tarefas recentes encerradas com erro.'
+      units: 'count'
+      preprocessing:
+      - type: 'JSONPATH'
+        parameters:
+        - '$.data'
+      - type: 'JAVASCRIPT'
+        parameters:
+        - |
+          var a = JSON.parse(value);
+          if (!Array.isArray(a)) { return 0; }
+          var failed = 0;
+          for (var i = 0; i < a.length; i++) {
+            var t = a[i];
+            if (t && t.status === 'stopped' && t.exitstatus !== 'OK') { failed++; }
+          }
+          return failed;
+      tags:
+      - tag: 'component'
+        value: 'virt'
+      - tag: 'class'
+        value: 'virtualization'
+      - tag: 'source'
+        value: 'native+otex'
+      - tag: 'otex.contract'
+        value: 'proxmox_ve.inventory.v1.0.0'
+    - uuid: 'd8ddc969c0fb41b09159e60b6d00c0ad'
+      name: 'Firewall rules'
+      type: 'HTTP_AGENT'
+      key: 'proxmox.ve.firewall.rules.count'
+      url: '{$ZT_VIRT_PROXMOX_VE.SCHEME}://{$ZT_VIRT_PROXMOX_VE.HOST}:{$ZT_VIRT_PROXMOX_VE.PORT}/api2/json/cluster/firewall/rules'
+      request_method: 'GET'
+      headers:
+      - 'Authorization: PVEAPIToken={$ZT_VIRT_PROXMOX_VE.TOKEN}'
+      - 'Accept: application/json'
+      timeout: '{$ZT_VIRT_PROXMOX_VE.TIMEOUT}'
+      verify_peer: false
+      verify_host: false
+      history: '7d'
+      value_type: 'UNSIGNED'
+      description: 'Quantidade de regras de firewall do cluster.'
+      units: 'count'
+      preprocessing:
+      - type: 'JSONPATH'
+        parameters:
+        - '$.data'
+      - type: 'JAVASCRIPT'
+        parameters:
+        - |
+          var a = JSON.parse(value);
+          if (!Array.isArray(a)) { return 0; }
+          return a.length;
+      tags:
+      - tag: 'component'
+        value: 'virt'
+      - tag: 'class'
+        value: 'virtualization'
+      - tag: 'source'
+        value: 'native+otex'
+      - tag: 'otex.contract'
+        value: 'proxmox_ve.inventory.v1.0.0'
+    - uuid: 'ab78275ef7f343da977e23c1c3f47a1b'
+      name: 'HA resources'
+      type: 'HTTP_AGENT'
+      key: 'proxmox.ve.ha.resources.total'
+      url: '{$ZT_VIRT_PROXMOX_VE.SCHEME}://{$ZT_VIRT_PROXMOX_VE.HOST}:{$ZT_VIRT_PROXMOX_VE.PORT}/api2/json/cluster/ha/resources'
+      request_method: 'GET'
+      headers:
+      - 'Authorization: PVEAPIToken={$ZT_VIRT_PROXMOX_VE.TOKEN}'
+      - 'Accept: application/json'
+      timeout: '{$ZT_VIRT_PROXMOX_VE.TIMEOUT}'
+      verify_peer: false
+      verify_host: false
+      history: '7d'
+      value_type: 'UNSIGNED'
+      description: 'Quantidade de recursos configurados no HA.'
+      units: 'count'
+      preprocessing:
+      - type: 'JSONPATH'
+        parameters:
+        - '$.data'
+      - type: 'JAVASCRIPT'
+        parameters:
+        - |
+          var a = JSON.parse(value);
+          if (!Array.isArray(a)) { return 0; }
+          return a.length;
+      tags:
+      - tag: 'component'
+        value: 'virt'
+      - tag: 'class'
+        value: 'virtualization'
+      - tag: 'source'
+        value: 'native+otex'
+      - tag: 'otex.contract'
+        value: 'proxmox_ve.inventory.v1.0.0'
+    - uuid: 'e7bef40d8f8546178342a24f2d9dd37b'
+      name: 'Cluster storage total'
+      type: 'HTTP_AGENT'
+      key: 'proxmox.ve.storage.total'
+      url: '{$ZT_VIRT_PROXMOX_VE.SCHEME}://{$ZT_VIRT_PROXMOX_VE.HOST}:{$ZT_VIRT_PROXMOX_VE.PORT}/api2/json/cluster/resources?type=storage'
+      request_method: 'GET'
+      headers:
+      - 'Authorization: PVEAPIToken={$ZT_VIRT_PROXMOX_VE.TOKEN}'
+      - 'Accept: application/json'
+      timeout: '{$ZT_VIRT_PROXMOX_VE.TIMEOUT}'
+      verify_peer: false
+      verify_host: false
+      history: '7d'
+      value_type: 'UNSIGNED'
+      description: 'Capacidade total agregada dos storages do cluster.'
+      units: 'B'
+      preprocessing:
+      - type: 'JSONPATH'
+        parameters:
+        - '$.data'
+      - type: 'JAVASCRIPT'
+        parameters:
+        - |
+          var a = JSON.parse(value);
+          if (!Array.isArray(a)) { return 0; }
+          var total = 0;
+          for (var i = 0; i < a.length; i++) { total += Number(a[i].total || 0); }
+          return total;
+      tags:
+      - tag: 'component'
+        value: 'virt'
+      - tag: 'class'
+        value: 'virtualization'
+      - tag: 'source'
+        value: 'native+otex'
+      - tag: 'otex.contract'
+        value: 'proxmox_ve.inventory.v1.0.0'
+    - uuid: 'deea12a68ba94d37a9fb7852eaa3874f'
+      name: 'Cluster storage used'
+      type: 'HTTP_AGENT'
+      key: 'proxmox.ve.storage.used'
+      url: '{$ZT_VIRT_PROXMOX_VE.SCHEME}://{$ZT_VIRT_PROXMOX_VE.HOST}:{$ZT_VIRT_PROXMOX_VE.PORT}/api2/json/cluster/resources?type=storage'
+      request_method: 'GET'
+      headers:
+      - 'Authorization: PVEAPIToken={$ZT_VIRT_PROXMOX_VE.TOKEN}'
+      - 'Accept: application/json'
+      timeout: '{$ZT_VIRT_PROXMOX_VE.TIMEOUT}'
+      verify_peer: false
+      verify_host: false
+      history: '7d'
+      value_type: 'UNSIGNED'
+      description: 'Capacidade usada agregada dos storages do cluster.'
+      units: 'B'
+      preprocessing:
+      - type: 'JSONPATH'
+        parameters:
+        - '$.data'
+      - type: 'JAVASCRIPT'
+        parameters:
+        - |
+          var a = JSON.parse(value);
+          if (!Array.isArray(a)) { return 0; }
+          var used = 0;
+          for (var i = 0; i < a.length; i++) { used += Number(a[i].used || 0); }
+          return used;
+      tags:
+      - tag: 'component'
+        value: 'virt'
+      - tag: 'class'
+        value: 'virtualization'
+      - tag: 'source'
+        value: 'native+otex'
+      - tag: 'otex.contract'
+        value: 'proxmox_ve.inventory.v1.0.0'
+    - uuid: '9e7785f76dee42cdbcdb6cb0c9f1d70b'
+      name: 'Most recent backup timestamp'
+      type: 'HTTP_AGENT'
+      key: 'proxmox.ve.backup.recent.global'
+      url: '{$ZT_VIRT_PROXMOX_VE.SCHEME}://{$ZT_VIRT_PROXMOX_VE.HOST}:{$ZT_VIRT_PROXMOX_VE.PORT}/api2/json/nodes/{$ZT_VIRT_PROXMOX_VE.BACKUP.NODE}/storage/{$ZT_VIRT_PROXMOX_VE.BACKUP.STORAGE}/content?content=backup'
+      request_method: 'GET'
+      headers:
+      - 'Authorization: PVEAPIToken={$ZT_VIRT_PROXMOX_VE.TOKEN}'
+      - 'Accept: application/json'
+      timeout: '{$ZT_VIRT_PROXMOX_VE.TIMEOUT}'
+      verify_peer: false
+      verify_host: false
+      history: '7d'
+      value_type: 'UNSIGNED'
+      description: 'Timestamp do backup mais recente no storage configurado.'
+      units: 'uptime'
+      preprocessing:
+      - type: 'JSONPATH'
+        parameters:
+        - '$.data[0].ctime'
+      tags:
+      - tag: 'component'
+        value: 'virt'
+      - tag: 'class'
+        value: 'virtualization'
+      - tag: 'source'
+        value: 'native+otex'
+      - tag: 'otex.contract'
+        value: 'proxmox_ve.inventory.v1.0.0'
+    discovery_rules:
+    - uuid: '7bce79b8d5d74b71813f7362bd756c0b'
+      name: 'Virtual machine discovery'
+      type: 'HTTP_AGENT'
+      key: 'proxmox.ve.vm.discovery'
+      url: '{$ZT_VIRT_PROXMOX_VE.SCHEME}://{$ZT_VIRT_PROXMOX_VE.HOST}:{$ZT_VIRT_PROXMOX_VE.PORT}/api2/json/cluster/resources?type=vm'
+      request_method: 'GET'
+      headers:
+      - 'Authorization: PVEAPIToken={$ZT_VIRT_PROXMOX_VE.TOKEN}'
+      - 'Accept: application/json'
+      timeout: '{$ZT_VIRT_PROXMOX_VE.TIMEOUT}'
+      delay: '{$ZT_VIRT_PROXMOX_VE.LLD.DELAY}'
+      verify_peer: false
+      verify_host: false
+      filter:
+        evaltype: 'AND'
+        conditions:
+        - macro: '{#TYPE}'
+          value: '{$ZT_VIRT_PROXMOX_VE.VM.FILTER.TYPE.MATCHES}'
+        - macro: '{#NAME}'
+          value: '{$ZT_VIRT_PROXMOX_VE.VM.FILTER.NAME.MATCHES}'
+        - macro: '{#NAME}'
+          value: '{$ZT_VIRT_PROXMOX_VE.VM.FILTER.NAME.NOT_MATCHES}'
+          operator: 'NOT_MATCHES_REGEX'
+      preprocessing:
+      - type: 'JSONPATH'
+        parameters:
+        - '$.data'
+      description: 'Descoberta de maquinas virtuais qemu via cluster/resources.'
+      item_prototypes:
+      - uuid: '31878346d02e4c1291d98f7b223ed3bc'
+        name: 'VM [{#VMID}]: status'
+        type: 'HTTP_AGENT'
+        key: 'proxmox.ve.vm.status[{#VMID}]'
+        url: '{$ZT_VIRT_PROXMOX_VE.SCHEME}://{$ZT_VIRT_PROXMOX_VE.HOST}:{$ZT_VIRT_PROXMOX_VE.PORT}/api2/json/cluster/resources?type=vm'
+        request_method: 'GET'
+        headers:
+        - 'Authorization: PVEAPIToken={$ZT_VIRT_PROXMOX_VE.TOKEN}'
+        - 'Accept: application/json'
+        timeout: '{$ZT_VIRT_PROXMOX_VE.TIMEOUT}'
+        verify_peer: false
+        verify_host: false
+        history: '7d'
+        value_type: 'CHAR'
+        description: 'Estado da maquina virtual.'
+        preprocessing:
+        - type: 'JSONPATH'
+          parameters:
+          - '$.data[?(@.vmid=={#VMID})].status'
+        tags:
+        - tag: 'component'
+          value: 'virt'
+        - tag: 'class'
+          value: 'virtualization'
+        - tag: 'source'
+          value: 'native+otex'
+        - tag: 'otex.contract'
+          value: 'proxmox_ve.inventory.v1.0.0'
+      - uuid: 'e96f36432c134df0a8cf6b6e64cbc942'
+        name: 'VM [{#VMID}]: CPU utilization'
+        type: 'HTTP_AGENT'
+        key: 'proxmox.ve.vm.cpu[{#VMID}]'
+        url: '{$ZT_VIRT_PROXMOX_VE.SCHEME}://{$ZT_VIRT_PROXMOX_VE.HOST}:{$ZT_VIRT_PROXMOX_VE.PORT}/api2/json/cluster/resources?type=vm'
+        request_method: 'GET'
+        headers:
+        - 'Authorization: PVEAPIToken={$ZT_VIRT_PROXMOX_VE.TOKEN}'
+        - 'Accept: application/json'
+        timeout: '{$ZT_VIRT_PROXMOX_VE.TIMEOUT}'
+        verify_peer: false
+        verify_host: false
+        history: '7d'
+        value_type: 'FLOAT'
+        description: 'Utilizacao de CPU da maquina virtual.'
+        units: '%'
+        preprocessing:
+        - type: 'JSONPATH'
+          parameters:
+          - '$.data[?(@.vmid=={#VMID})].cpu'
+        tags:
+        - tag: 'component'
+          value: 'virt'
+        - tag: 'class'
+          value: 'virtualization'
+        - tag: 'source'
+          value: 'native+otex'
+        - tag: 'otex.contract'
+          value: 'proxmox_ve.inventory.v1.0.0'
+      - uuid: '1f8b19fe10c44a378759cba84d4a043a'
+        name: 'VM [{#VMID}]: memory used'
+        type: 'HTTP_AGENT'
+        key: 'proxmox.ve.vm.memory.used[{#VMID}]'
+        url: '{$ZT_VIRT_PROXMOX_VE.SCHEME}://{$ZT_VIRT_PROXMOX_VE.HOST}:{$ZT_VIRT_PROXMOX_VE.PORT}/api2/json/cluster/resources?type=vm'
+        request_method: 'GET'
+        headers:
+        - 'Authorization: PVEAPIToken={$ZT_VIRT_PROXMOX_VE.TOKEN}'
+        - 'Accept: application/json'
+        timeout: '{$ZT_VIRT_PROXMOX_VE.TIMEOUT}'
+        verify_peer: false
+        verify_host: false
+        history: '7d'
+        value_type: 'UNSIGNED'
+        description: 'Memoria usada pela maquina virtual.'
+        units: 'B'
+        preprocessing:
+        - type: 'JSONPATH'
+          parameters:
+          - '$.data[?(@.vmid=={#VMID})].mem'
+        tags:
+        - tag: 'component'
+          value: 'virt'
+        - tag: 'class'
+          value: 'virtualization'
+        - tag: 'source'
+          value: 'native+otex'
+        - tag: 'otex.contract'
+          value: 'proxmox_ve.inventory.v1.0.0'
+      - uuid: '1d75ace4de2d4ce997e8a3d54cc6802a'
+        name: 'VM [{#VMID}]: memory total'
+        type: 'HTTP_AGENT'
+        key: 'proxmox.ve.vm.memory.total[{#VMID}]'
+        url: '{$ZT_VIRT_PROXMOX_VE.SCHEME}://{$ZT_VIRT_PROXMOX_VE.HOST}:{$ZT_VIRT_PROXMOX_VE.PORT}/api2/json/cluster/resources?type=vm'
+        request_method: 'GET'
+        headers:
+        - 'Authorization: PVEAPIToken={$ZT_VIRT_PROXMOX_VE.TOKEN}'
+        - 'Accept: application/json'
+        timeout: '{$ZT_VIRT_PROXMOX_VE.TIMEOUT}'
+        verify_peer: false
+        verify_host: false
+        history: '7d'
+        value_type: 'UNSIGNED'
+        description: 'Memoria alocada para a maquina virtual.'
+        units: 'B'
+        preprocessing:
+        - type: 'JSONPATH'
+          parameters:
+          - '$.data[?(@.vmid=={#VMID})].maxmem'
+        tags:
+        - tag: 'component'
+          value: 'virt'
+        - tag: 'class'
+          value: 'virtualization'
+        - tag: 'source'
+          value: 'native+otex'
+        - tag: 'otex.contract'
+          value: 'proxmox_ve.inventory.v1.0.0'
+      - uuid: 'fee071f29677420882df8fd0f9e83383'
+        name: 'VM [{#VMID}]: disk used'
+        type: 'HTTP_AGENT'
+        key: 'proxmox.ve.vm.disk.used[{#VMID}]'
+        url: '{$ZT_VIRT_PROXMOX_VE.SCHEME}://{$ZT_VIRT_PROXMOX_VE.HOST}:{$ZT_VIRT_PROXMOX_VE.PORT}/api2/json/cluster/resources?type=vm'
+        request_method: 'GET'
+        headers:
+        - 'Authorization: PVEAPIToken={$ZT_VIRT_PROXMOX_VE.TOKEN}'
+        - 'Accept: application/json'
+        timeout: '{$ZT_VIRT_PROXMOX_VE.TIMEOUT}'
+        verify_peer: false
+        verify_host: false
+        history: '7d'
+        value_type: 'UNSIGNED'
+        description: 'Espaco de disco usado pela maquina virtual.'
+        units: 'B'
+        preprocessing:
+        - type: 'JSONPATH'
+          parameters:
+          - '$.data[?(@.vmid=={#VMID})].disk'
+        tags:
+        - tag: 'component'
+          value: 'virt'
+        - tag: 'class'
+          value: 'virtualization'
+        - tag: 'source'
+          value: 'native+otex'
+        - tag: 'otex.contract'
+          value: 'proxmox_ve.inventory.v1.0.0'
+      - uuid: 'fe187b87a3444f438d6b6882ca27470f'
+        name: 'VM [{#VMID}]: disk total'
+        type: 'HTTP_AGENT'
+        key: 'proxmox.ve.vm.disk.total[{#VMID}]'
+        url: '{$ZT_VIRT_PROXMOX_VE.SCHEME}://{$ZT_VIRT_PROXMOX_VE.HOST}:{$ZT_VIRT_PROXMOX_VE.PORT}/api2/json/cluster/resources?type=vm'
+        request_method: 'GET'
+        headers:
+        - 'Authorization: PVEAPIToken={$ZT_VIRT_PROXMOX_VE.TOKEN}'
+        - 'Accept: application/json'
+        timeout: '{$ZT_VIRT_PROXMOX_VE.TIMEOUT}'
+        verify_peer: false
+        verify_host: false
+        history: '7d'
+        value_type: 'UNSIGNED'
+        description: 'Espaco de disco alocado para a maquina virtual.'
+        units: 'B'
+        preprocessing:
+        - type: 'JSONPATH'
+          parameters:
+          - '$.data[?(@.vmid=={#VMID})].maxdisk'
+        tags:
+        - tag: 'component'
+          value: 'virt'
+        - tag: 'class'
+          value: 'virtualization'
+        - tag: 'source'
+          value: 'native+otex'
+        - tag: 'otex.contract'
+          value: 'proxmox_ve.inventory.v1.0.0'
+      trigger_prototypes:
+      - uuid: '264e30a811594860a6f6476043bbf671'
+        name: 'Proxmox VE: VM {#VMID} stopped unexpectedly'
+        expression: '{$ZT_VIRT_PROXMOX_VE.HOST.STATUS}=1 and {$ZT_VIRT_PROXMOX_VE.CHANNEL.NATIVE}=1 and last(/zt-virt-proxmox-ve/proxmox.ve.vm.status[{#VMID}])<>''{$ZT_VIRT_PROXMOX_VE.VM.EXPECTED.STATUS}'''
+        priority: 'WARNING'
+        description: 'A maquina virtual nao esta no estado esperado.'
+        tags:
+        - tag: 'component'
+          value: 'virt'
+        - tag: 'class'
+          value: 'virtualization'
+        - tag: 'source'
+          value: 'native+otex'
+        - tag: 'otex.contract'
+          value: 'proxmox_ve.inventory.v1.0.0'
+        dependencies:
+        - name: 'Proxmox VE: API unavailable'
+          expression: 'nodata(/zt-virt-proxmox-ve/proxmox.ve.version,5m)=1'
+      - uuid: 'c8393072e4a04b5e99090c2ccb6424d2'
+        name: 'Proxmox VE: VM {#VMID} high CPU utilization'
+        expression: '{$ZT_VIRT_PROXMOX_VE.HOST.STATUS}=1 and {$ZT_VIRT_PROXMOX_VE.CHANNEL.NATIVE}=1 and avg(/zt-virt-proxmox-ve/proxmox.ve.vm.cpu[{#VMID}],5m)>{$ZT_VIRT_PROXMOX_VE.CPU.HIGH}'
+        priority: 'WARNING'
+        description: 'Media de CPU da maquina virtual acima do limite configurado.'
+        tags:
+        - tag: 'component'
+          value: 'virt'
+        - tag: 'class'
+          value: 'virtualization'
+        - tag: 'source'
+          value: 'native+otex'
+        - tag: 'otex.contract'
+          value: 'proxmox_ve.inventory.v1.0.0'
+        dependencies:
+        - name: 'Proxmox VE: API unavailable'
+          expression: 'nodata(/zt-virt-proxmox-ve/proxmox.ve.version,5m)=1'
+      - uuid: '968ff57be13b46b29533f911ce2dc3c2'
+        name: 'Proxmox VE: VM {#VMID} high memory utilization'
+        expression: '{$ZT_VIRT_PROXMOX_VE.HOST.STATUS}=1 and {$ZT_VIRT_PROXMOX_VE.CHANNEL.NATIVE}=1 and (avg(/zt-virt-proxmox-ve/proxmox.ve.vm.memory.used[{#VMID}],5m)/last(/zt-virt-proxmox-ve/proxmox.ve.vm.memory.total[{#VMID}])*100>{$ZT_VIRT_PROXMOX_VE.MEMORY.HIGH})'
+        priority: 'WARNING'
+        description: 'Media de memoria da maquina virtual acima do limite configurado.'
+        tags:
+        - tag: 'component'
+          value: 'virt'
+        - tag: 'class'
+          value: 'virtualization'
+        - tag: 'source'
+          value: 'native+otex'
+        - tag: 'otex.contract'
+          value: 'proxmox_ve.inventory.v1.0.0'
+        dependencies:
+        - name: 'Proxmox VE: API unavailable'
+          expression: 'nodata(/zt-virt-proxmox-ve/proxmox.ve.version,5m)=1'
+      - uuid: '0e0c97688c6143a38d3f6cb756ce07d4'
+        name: 'Proxmox VE: VM {#VMID} high disk usage'
+        expression: '{$ZT_VIRT_PROXMOX_VE.HOST.STATUS}=1 and {$ZT_VIRT_PROXMOX_VE.CHANNEL.NATIVE}=1 and (avg(/zt-virt-proxmox-ve/proxmox.ve.vm.disk.used[{#VMID}],5m)/last(/zt-virt-proxmox-ve/proxmox.ve.vm.disk.total[{#VMID}])*100>{$ZT_VIRT_PROXMOX_VE.DISK.HIGH})'
+        priority: 'WARNING'
+        description: 'Uso de disco da maquina virtual acima do limite configurado.'
+        tags:
+        - tag: 'component'
+          value: 'virt'
+        - tag: 'class'
+          value: 'virtualization'
+        - tag: 'source'
+          value: 'native+otex'
+        - tag: 'otex.contract'
+          value: 'proxmox_ve.inventory.v1.0.0'
+        dependencies:
+        - name: 'Proxmox VE: API unavailable'
+          expression: 'nodata(/zt-virt-proxmox-ve/proxmox.ve.version,5m)=1'
+      tags:
+      - tag: 'component'
+        value: 'virt'
+      - tag: 'class'
+        value: 'virtualization'
+      - tag: 'source'
+        value: 'native+otex'
+      - tag: 'otex.contract'
+        value: 'proxmox_ve.inventory.v1.0.0'
+    - uuid: '07c2fccf14384587aa18a1e3b06d668e'
+      name: 'Container discovery'
+      type: 'HTTP_AGENT'
+      key: 'proxmox.ve.container.discovery'
+      url: '{$ZT_VIRT_PROXMOX_VE.SCHEME}://{$ZT_VIRT_PROXMOX_VE.HOST}:{$ZT_VIRT_PROXMOX_VE.PORT}/api2/json/cluster/resources?type=vm'
+      request_method: 'GET'
+      headers:
+      - 'Authorization: PVEAPIToken={$ZT_VIRT_PROXMOX_VE.TOKEN}'
+      - 'Accept: application/json'
+      timeout: '{$ZT_VIRT_PROXMOX_VE.TIMEOUT}'
+      delay: '{$ZT_VIRT_PROXMOX_VE.LLD.DELAY}'
+      verify_peer: false
+      verify_host: false
+      filter:
+        evaltype: 'AND'
+        conditions:
+        - macro: '{#TYPE}'
+          value: '{$ZT_VIRT_PROXMOX_VE.CONTAINER.FILTER.TYPE.MATCHES}'
+        - macro: '{#NAME}'
+          value: '{$ZT_VIRT_PROXMOX_VE.CONTAINER.FILTER.NAME.MATCHES}'
+        - macro: '{#NAME}'
+          value: '{$ZT_VIRT_PROXMOX_VE.CONTAINER.FILTER.NAME.NOT_MATCHES}'
+          operator: 'NOT_MATCHES_REGEX'
+      preprocessing:
+      - type: 'JSONPATH'
+        parameters:
+        - '$.data'
+      description: 'Descoberta de containers lxc via cluster/resources.'
+      item_prototypes:
+      - uuid: 'b64d078cea70436199edf2515f3dd497'
+        name: 'Container [{#VMID}]: status'
+        type: 'HTTP_AGENT'
+        key: 'proxmox.ve.container.status[{#VMID}]'
+        url: '{$ZT_VIRT_PROXMOX_VE.SCHEME}://{$ZT_VIRT_PROXMOX_VE.HOST}:{$ZT_VIRT_PROXMOX_VE.PORT}/api2/json/cluster/resources?type=vm'
+        request_method: 'GET'
+        headers:
+        - 'Authorization: PVEAPIToken={$ZT_VIRT_PROXMOX_VE.TOKEN}'
+        - 'Accept: application/json'
+        timeout: '{$ZT_VIRT_PROXMOX_VE.TIMEOUT}'
+        verify_peer: false
+        verify_host: false
+        history: '7d'
+        value_type: 'CHAR'
+        description: 'Estado do container LXC.'
+        preprocessing:
+        - type: 'JSONPATH'
+          parameters:
+          - '$.data[?(@.vmid=={#VMID})].status'
+        tags:
+        - tag: 'component'
+          value: 'virt'
+        - tag: 'class'
+          value: 'virtualization'
+        - tag: 'source'
+          value: 'native+otex'
+        - tag: 'otex.contract'
+          value: 'proxmox_ve.inventory.v1.0.0'
+      - uuid: '589e70c370c64854bcf0fea01d6255bf'
+        name: 'Container [{#VMID}]: CPU utilization'
+        type: 'HTTP_AGENT'
+        key: 'proxmox.ve.container.cpu[{#VMID}]'
+        url: '{$ZT_VIRT_PROXMOX_VE.SCHEME}://{$ZT_VIRT_PROXMOX_VE.HOST}:{$ZT_VIRT_PROXMOX_VE.PORT}/api2/json/cluster/resources?type=vm'
+        request_method: 'GET'
+        headers:
+        - 'Authorization: PVEAPIToken={$ZT_VIRT_PROXMOX_VE.TOKEN}'
+        - 'Accept: application/json'
+        timeout: '{$ZT_VIRT_PROXMOX_VE.TIMEOUT}'
+        verify_peer: false
+        verify_host: false
+        history: '7d'
+        value_type: 'FLOAT'
+        description: 'Utilizacao de CPU do container.'
+        units: '%'
+        preprocessing:
+        - type: 'JSONPATH'
+          parameters:
+          - '$.data[?(@.vmid=={#VMID})].cpu'
+        tags:
+        - tag: 'component'
+          value: 'virt'
+        - tag: 'class'
+          value: 'virtualization'
+        - tag: 'source'
+          value: 'native+otex'
+        - tag: 'otex.contract'
+          value: 'proxmox_ve.inventory.v1.0.0'
+      - uuid: 'c7f13316ce944c8dafdebcd669bb9db1'
+        name: 'Container [{#VMID}]: memory used'
+        type: 'HTTP_AGENT'
+        key: 'proxmox.ve.container.memory.used[{#VMID}]'
+        url: '{$ZT_VIRT_PROXMOX_VE.SCHEME}://{$ZT_VIRT_PROXMOX_VE.HOST}:{$ZT_VIRT_PROXMOX_VE.PORT}/api2/json/cluster/resources?type=vm'
+        request_method: 'GET'
+        headers:
+        - 'Authorization: PVEAPIToken={$ZT_VIRT_PROXMOX_VE.TOKEN}'
+        - 'Accept: application/json'
+        timeout: '{$ZT_VIRT_PROXMOX_VE.TIMEOUT}'
+        verify_peer: false
+        verify_host: false
+        history: '7d'
+        value_type: 'UNSIGNED'
+        description: 'Memoria usada pelo container.'
+        units: 'B'
+        preprocessing:
+        - type: 'JSONPATH'
+          parameters:
+          - '$.data[?(@.vmid=={#VMID})].mem'
+        tags:
+        - tag: 'component'
+          value: 'virt'
+        - tag: 'class'
+          value: 'virtualization'
+        - tag: 'source'
+          value: 'native+otex'
+        - tag: 'otex.contract'
+          value: 'proxmox_ve.inventory.v1.0.0'
+      - uuid: 'f3db5b33a7e4416da2695f66fc169882'
+        name: 'Container [{#VMID}]: memory total'
+        type: 'HTTP_AGENT'
+        key: 'proxmox.ve.container.memory.total[{#VMID}]'
+        url: '{$ZT_VIRT_PROXMOX_VE.SCHEME}://{$ZT_VIRT_PROXMOX_VE.HOST}:{$ZT_VIRT_PROXMOX_VE.PORT}/api2/json/cluster/resources?type=vm'
+        request_method: 'GET'
+        headers:
+        - 'Authorization: PVEAPIToken={$ZT_VIRT_PROXMOX_VE.TOKEN}'
+        - 'Accept: application/json'
+        timeout: '{$ZT_VIRT_PROXMOX_VE.TIMEOUT}'
+        verify_peer: false
+        verify_host: false
+        history: '7d'
+        value_type: 'UNSIGNED'
+        description: 'Memoria alocada para o container.'
+        units: 'B'
+        preprocessing:
+        - type: 'JSONPATH'
+          parameters:
+          - '$.data[?(@.vmid=={#VMID})].maxmem'
+        tags:
+        - tag: 'component'
+          value: 'virt'
+        - tag: 'class'
+          value: 'virtualization'
+        - tag: 'source'
+          value: 'native+otex'
+        - tag: 'otex.contract'
+          value: 'proxmox_ve.inventory.v1.0.0'
+      trigger_prototypes:
+      - uuid: '2a5d2e4efd9a40fbb41daeab41cd85dd'
+        name: 'Proxmox VE: container {#VMID} stopped unexpectedly'
+        expression: '{$ZT_VIRT_PROXMOX_VE.HOST.STATUS}=1 and {$ZT_VIRT_PROXMOX_VE.CHANNEL.NATIVE}=1 and last(/zt-virt-proxmox-ve/proxmox.ve.container.status[{#VMID}])<>''{$ZT_VIRT_PROXMOX_VE.VM.EXPECTED.STATUS}'''
+        priority: 'WARNING'
+        description: 'O container nao esta no estado esperado.'
+        tags:
+        - tag: 'component'
+          value: 'virt'
+        - tag: 'class'
+          value: 'virtualization'
+        - tag: 'source'
+          value: 'native+otex'
+        - tag: 'otex.contract'
+          value: 'proxmox_ve.inventory.v1.0.0'
+        dependencies:
+        - name: 'Proxmox VE: API unavailable'
+          expression: 'nodata(/zt-virt-proxmox-ve/proxmox.ve.version,5m)=1'
+      - uuid: 'aa899d6681bc4c7da0219d72d354d07e'
+        name: 'Proxmox VE: container {#VMID} high memory utilization'
+        expression: '{$ZT_VIRT_PROXMOX_VE.HOST.STATUS}=1 and {$ZT_VIRT_PROXMOX_VE.CHANNEL.NATIVE}=1 and (avg(/zt-virt-proxmox-ve/proxmox.ve.container.memory.used[{#VMID}],5m)/last(/zt-virt-proxmox-ve/proxmox.ve.container.memory.total[{#VMID}])*100>{$ZT_VIRT_PROXMOX_VE.MEMORY.HIGH})'
+        priority: 'WARNING'
+        description: 'Media de memoria do container acima do limite configurado.'
+        tags:
+        - tag: 'component'
+          value: 'virt'
+        - tag: 'class'
+          value: 'virtualization'
+        - tag: 'source'
+          value: 'native+otex'
+        - tag: 'otex.contract'
+          value: 'proxmox_ve.inventory.v1.0.0'
+        dependencies:
+        - name: 'Proxmox VE: API unavailable'
+          expression: 'nodata(/zt-virt-proxmox-ve/proxmox.ve.version,5m)=1'
+      tags:
+      - tag: 'component'
+        value: 'virt'
+      - tag: 'class'
+        value: 'virtualization'
+      - tag: 'source'
+        value: 'native+otex'
+      - tag: 'otex.contract'
+        value: 'proxmox_ve.inventory.v1.0.0'
+    - uuid: 'ecb333bc2c6e48ce8c82d03457c37b9b'
+      name: 'Storage discovery'
+      type: 'HTTP_AGENT'
+      key: 'proxmox.ve.storage.discovery'
+      url: '{$ZT_VIRT_PROXMOX_VE.SCHEME}://{$ZT_VIRT_PROXMOX_VE.HOST}:{$ZT_VIRT_PROXMOX_VE.PORT}/api2/json/cluster/resources?type=storage'
+      request_method: 'GET'
+      headers:
+      - 'Authorization: PVEAPIToken={$ZT_VIRT_PROXMOX_VE.TOKEN}'
+      - 'Accept: application/json'
+      timeout: '{$ZT_VIRT_PROXMOX_VE.TIMEOUT}'
+      delay: '{$ZT_VIRT_PROXMOX_VE.LLD.DELAY}'
+      verify_peer: false
+      verify_host: false
+      filter:
+        evaltype: 'AND'
+        conditions:
+        - macro: '{#STORAGE}'
+          value: '{$ZT_VIRT_PROXMOX_VE.STORAGE.FILTER.NAME.MATCHES}'
+        - macro: '{#STORAGE}'
+          value: '{$ZT_VIRT_PROXMOX_VE.STORAGE.FILTER.NAME.NOT_MATCHES}'
+          operator: 'NOT_MATCHES_REGEX'
+      preprocessing:
+      - type: 'JSONPATH'
+        parameters:
+        - '$.data'
+      description: 'Descoberta de storages via cluster/resources.'
+      item_prototypes:
+      - uuid: '195a277ead06415e92b6fb8c4d13c39a'
+        name: 'Storage [{#STORAGE}] on {#NODE}: used'
+        type: 'HTTP_AGENT'
+        key: 'proxmox.ve.storage.used[{#NODE},{#STORAGE}]'
+        url: '{$ZT_VIRT_PROXMOX_VE.SCHEME}://{$ZT_VIRT_PROXMOX_VE.HOST}:{$ZT_VIRT_PROXMOX_VE.PORT}/api2/json/nodes/{#NODE}/storage/{#STORAGE}/status'
+        request_method: 'GET'
+        headers:
+        - 'Authorization: PVEAPIToken={$ZT_VIRT_PROXMOX_VE.TOKEN}'
+        - 'Accept: application/json'
+        timeout: '{$ZT_VIRT_PROXMOX_VE.TIMEOUT}'
+        verify_peer: false
+        verify_host: false
+        history: '7d'
+        value_type: 'UNSIGNED'
+        description: 'Espaco usado do storage no no.'
+        units: 'B'
+        preprocessing:
+        - type: 'JSONPATH'
+          parameters:
+          - '$.data.used'
+        tags:
+        - tag: 'component'
+          value: 'virt'
+        - tag: 'class'
+          value: 'virtualization'
+        - tag: 'source'
+          value: 'native+otex'
+        - tag: 'otex.contract'
+          value: 'proxmox_ve.inventory.v1.0.0'
+      - uuid: '502c6a4e30bf4b1c8454dac481914bdb'
+        name: 'Storage [{#STORAGE}] on {#NODE}: total'
+        type: 'HTTP_AGENT'
+        key: 'proxmox.ve.storage.total[{#NODE},{#STORAGE}]'
+        url: '{$ZT_VIRT_PROXMOX_VE.SCHEME}://{$ZT_VIRT_PROXMOX_VE.HOST}:{$ZT_VIRT_PROXMOX_VE.PORT}/api2/json/nodes/{#NODE}/storage/{#STORAGE}/status'
+        request_method: 'GET'
+        headers:
+        - 'Authorization: PVEAPIToken={$ZT_VIRT_PROXMOX_VE.TOKEN}'
+        - 'Accept: application/json'
+        timeout: '{$ZT_VIRT_PROXMOX_VE.TIMEOUT}'
+        verify_peer: false
+        verify_host: false
+        history: '7d'
+        value_type: 'UNSIGNED'
+        description: 'Capacidade total do storage no no.'
+        units: 'B'
+        preprocessing:
+        - type: 'JSONPATH'
+          parameters:
+          - '$.data.total'
+        tags:
+        - tag: 'component'
+          value: 'virt'
+        - tag: 'class'
+          value: 'virtualization'
+        - tag: 'source'
+          value: 'native+otex'
+        - tag: 'otex.contract'
+          value: 'proxmox_ve.inventory.v1.0.0'
+      - uuid: '8dbb0eb15e534193aa7281b02ad907e0'
+        name: 'Storage [{#STORAGE}] on {#NODE}: active'
+        type: 'HTTP_AGENT'
+        key: 'proxmox.ve.storage.active[{#NODE},{#STORAGE}]'
+        url: '{$ZT_VIRT_PROXMOX_VE.SCHEME}://{$ZT_VIRT_PROXMOX_VE.HOST}:{$ZT_VIRT_PROXMOX_VE.PORT}/api2/json/cluster/resources?type=storage'
+        request_method: 'GET'
+        headers:
+        - 'Authorization: PVEAPIToken={$ZT_VIRT_PROXMOX_VE.TOKEN}'
+        - 'Accept: application/json'
+        timeout: '{$ZT_VIRT_PROXMOX_VE.TIMEOUT}'
+        verify_peer: false
+        verify_host: false
+        history: '7d'
+        value_type: 'UNSIGNED'
+        description: 'Indicador de storage ativo.'
+        preprocessing:
+        - type: 'JSONPATH'
+          parameters:
+          - '$.data[?(@.storage==''{#STORAGE}'')].active'
+        tags:
+        - tag: 'component'
+          value: 'virt'
+        - tag: 'class'
+          value: 'virtualization'
+        - tag: 'source'
+          value: 'native+otex'
+        - tag: 'otex.contract'
+          value: 'proxmox_ve.inventory.v1.0.0'
+      trigger_prototypes:
+      - uuid: 'cd3973dd16534dd8ac5fd8946de9b435'
+        name: 'Proxmox VE: storage {#STORAGE} on {#NODE} almost full'
+        expression: '{$ZT_VIRT_PROXMOX_VE.HOST.STATUS}=1 and {$ZT_VIRT_PROXMOX_VE.CHANNEL.NATIVE}=1 and (avg(/zt-virt-proxmox-ve/proxmox.ve.storage.used[{#NODE},{#STORAGE}],5m)/last(/zt-virt-proxmox-ve/proxmox.ve.storage.total[{#NODE},{#STORAGE}])*100>{$ZT_VIRT_PROXMOX_VE.STORAGE.HIGH})'
+        priority: 'WARNING'
+        description: 'Uso do storage acima do limite configurado.'
+        tags:
+        - tag: 'component'
+          value: 'virt'
+        - tag: 'class'
+          value: 'virtualization'
+        - tag: 'source'
+          value: 'native+otex'
+        - tag: 'otex.contract'
+          value: 'proxmox_ve.inventory.v1.0.0'
+        dependencies:
+        - name: 'Proxmox VE: API unavailable'
+          expression: 'nodata(/zt-virt-proxmox-ve/proxmox.ve.version,5m)=1'
+      - uuid: '0a97a3e950994eecaf58dd9f2dad74af'
+        name: 'Proxmox VE: storage {#STORAGE} on {#NODE} inactive'
+        expression: '{$ZT_VIRT_PROXMOX_VE.HOST.STATUS}=1 and {$ZT_VIRT_PROXMOX_VE.CHANNEL.NATIVE}=1 and last(/zt-virt-proxmox-ve/proxmox.ve.storage.active[{#NODE},{#STORAGE}])=0'
+        priority: 'WARNING'
+        description: 'O storage nao esta ativo no no.'
+        tags:
+        - tag: 'component'
+          value: 'virt'
+        - tag: 'class'
+          value: 'virtualization'
+        - tag: 'source'
+          value: 'native+otex'
+        - tag: 'otex.contract'
+          value: 'proxmox_ve.inventory.v1.0.0'
+        dependencies:
+        - name: 'Proxmox VE: API unavailable'
+          expression: 'nodata(/zt-virt-proxmox-ve/proxmox.ve.version,5m)=1'
+      tags:
+      - tag: 'component'
+        value: 'virt'
+      - tag: 'class'
+        value: 'virtualization'
+      - tag: 'source'
+        value: 'native+otex'
+      - tag: 'otex.contract'
+        value: 'proxmox_ve.inventory.v1.0.0'
+    - uuid: '547ddb3086a840fda2b5bc034e14ddf5'
+      name: 'Node discovery'
+      type: 'HTTP_AGENT'
+      key: 'proxmox.ve.node.discovery'
+      url: '{$ZT_VIRT_PROXMOX_VE.SCHEME}://{$ZT_VIRT_PROXMOX_VE.HOST}:{$ZT_VIRT_PROXMOX_VE.PORT}/api2/json/cluster/resources?type=node'
+      request_method: 'GET'
+      headers:
+      - 'Authorization: PVEAPIToken={$ZT_VIRT_PROXMOX_VE.TOKEN}'
+      - 'Accept: application/json'
+      timeout: '{$ZT_VIRT_PROXMOX_VE.TIMEOUT}'
+      delay: '{$ZT_VIRT_PROXMOX_VE.LLD.DELAY}'
+      verify_peer: false
+      verify_host: false
+      filter:
+        evaltype: 'AND'
+        conditions:
+        - macro: '{#NODE}'
+          value: '{$ZT_VIRT_PROXMOX_VE.NODE.FILTER.NAME.MATCHES}'
+        - macro: '{#NODE}'
+          value: '{$ZT_VIRT_PROXMOX_VE.NODE.FILTER.NAME.NOT_MATCHES}'
+          operator: 'NOT_MATCHES_REGEX'
+      preprocessing:
+      - type: 'JSONPATH'
+        parameters:
+        - '$.data'
+      description: 'Descoberta de nos via cluster/resources.'
+      item_prototypes:
+      - uuid: 'bf68a0bac7a047bba3ed43ef6ebce66c'
+        name: 'Node {#NODE}: CPU utilization'
+        type: 'HTTP_AGENT'
+        key: 'proxmox.ve.node.cpu[{#NODE}]'
+        url: '{$ZT_VIRT_PROXMOX_VE.SCHEME}://{$ZT_VIRT_PROXMOX_VE.HOST}:{$ZT_VIRT_PROXMOX_VE.PORT}/api2/json/nodes/{#NODE}/status'
+        request_method: 'GET'
+        headers:
+        - 'Authorization: PVEAPIToken={$ZT_VIRT_PROXMOX_VE.TOKEN}'
+        - 'Accept: application/json'
+        timeout: '{$ZT_VIRT_PROXMOX_VE.TIMEOUT}'
+        verify_peer: false
+        verify_host: false
+        history: '7d'
+        value_type: 'FLOAT'
+        description: 'Uso de CPU do no.'
+        units: '%'
+        preprocessing:
+        - type: 'JSONPATH'
+          parameters:
+          - '$.data.cpu'
+        tags:
+        - tag: 'component'
+          value: 'virt'
+        - tag: 'class'
+          value: 'virtualization'
+        - tag: 'source'
+          value: 'native+otex'
+        - tag: 'otex.contract'
+          value: 'proxmox_ve.inventory.v1.0.0'
+      - uuid: '5fa76f36618a4b1f98280b89aa65ed05'
+        name: 'Node {#NODE}: memory used'
+        type: 'HTTP_AGENT'
+        key: 'proxmox.ve.node.memory.used[{#NODE}]'
+        url: '{$ZT_VIRT_PROXMOX_VE.SCHEME}://{$ZT_VIRT_PROXMOX_VE.HOST}:{$ZT_VIRT_PROXMOX_VE.PORT}/api2/json/nodes/{#NODE}/status'
+        request_method: 'GET'
+        headers:
+        - 'Authorization: PVEAPIToken={$ZT_VIRT_PROXMOX_VE.TOKEN}'
+        - 'Accept: application/json'
+        timeout: '{$ZT_VIRT_PROXMOX_VE.TIMEOUT}'
+        verify_peer: false
+        verify_host: false
+        history: '7d'
+        value_type: 'UNSIGNED'
+        description: 'Memoria usada pelo no.'
+        units: 'B'
+        preprocessing:
+        - type: 'JSONPATH'
+          parameters:
+          - '$.data.memory.used'
+        tags:
+        - tag: 'component'
+          value: 'virt'
+        - tag: 'class'
+          value: 'virtualization'
+        - tag: 'source'
+          value: 'native+otex'
+        - tag: 'otex.contract'
+          value: 'proxmox_ve.inventory.v1.0.0'
+      - uuid: '69f2518e86b84bf284908010717d2367'
+        name: 'Node {#NODE}: memory total'
+        type: 'HTTP_AGENT'
+        key: 'proxmox.ve.node.memory.total[{#NODE}]'
+        url: '{$ZT_VIRT_PROXMOX_VE.SCHEME}://{$ZT_VIRT_PROXMOX_VE.HOST}:{$ZT_VIRT_PROXMOX_VE.PORT}/api2/json/nodes/{#NODE}/status'
+        request_method: 'GET'
+        headers:
+        - 'Authorization: PVEAPIToken={$ZT_VIRT_PROXMOX_VE.TOKEN}'
+        - 'Accept: application/json'
+        timeout: '{$ZT_VIRT_PROXMOX_VE.TIMEOUT}'
+        verify_peer: false
+        verify_host: false
+        history: '7d'
+        value_type: 'UNSIGNED'
+        description: 'Memoria total do no.'
+        units: 'B'
+        preprocessing:
+        - type: 'JSONPATH'
+          parameters:
+          - '$.data.memory.total'
+        tags:
+        - tag: 'component'
+          value: 'virt'
+        - tag: 'class'
+          value: 'virtualization'
+        - tag: 'source'
+          value: 'native+otex'
+        - tag: 'otex.contract'
+          value: 'proxmox_ve.inventory.v1.0.0'
+      - uuid: '5baeafcea1ad422ea9477e55d09d51e4'
+        name: 'Node {#NODE}: uptime'
+        type: 'HTTP_AGENT'
+        key: 'proxmox.ve.node.uptime[{#NODE}]'
+        url: '{$ZT_VIRT_PROXMOX_VE.SCHEME}://{$ZT_VIRT_PROXMOX_VE.HOST}:{$ZT_VIRT_PROXMOX_VE.PORT}/api2/json/nodes/{#NODE}/status'
+        request_method: 'GET'
+        headers:
+        - 'Authorization: PVEAPIToken={$ZT_VIRT_PROXMOX_VE.TOKEN}'
+        - 'Accept: application/json'
+        timeout: '{$ZT_VIRT_PROXMOX_VE.TIMEOUT}'
+        verify_peer: false
+        verify_host: false
+        history: '7d'
+        value_type: 'UNSIGNED'
+        description: 'Tempo de atividade do no.'
+        units: 'uptime'
+        preprocessing:
+        - type: 'JSONPATH'
+          parameters:
+          - '$.data.uptime'
+        tags:
+        - tag: 'component'
+          value: 'virt'
+        - tag: 'class'
+          value: 'virtualization'
+        - tag: 'source'
+          value: 'native+otex'
+        - tag: 'otex.contract'
+          value: 'proxmox_ve.inventory.v1.0.0'
+      trigger_prototypes:
+      - uuid: '407b0ad544f54d4992c78b4a7df329ce'
+        name: 'Proxmox VE: node {#NODE} high CPU utilization'
+        expression: '{$ZT_VIRT_PROXMOX_VE.HOST.STATUS}=1 and {$ZT_VIRT_PROXMOX_VE.CHANNEL.NATIVE}=1 and avg(/zt-virt-proxmox-ve/proxmox.ve.node.cpu[{#NODE}],5m)>{$ZT_VIRT_PROXMOX_VE.CPU.HIGH}'
+        priority: 'WARNING'
+        description: 'Media de CPU do no acima do limite configurado.'
+        tags:
+        - tag: 'component'
+          value: 'virt'
+        - tag: 'class'
+          value: 'virtualization'
+        - tag: 'source'
+          value: 'native+otex'
+        - tag: 'otex.contract'
+          value: 'proxmox_ve.inventory.v1.0.0'
+        dependencies:
+        - name: 'Proxmox VE: API unavailable'
+          expression: 'nodata(/zt-virt-proxmox-ve/proxmox.ve.version,5m)=1'
+      - uuid: 'c4a28d6bca9e46fcbb86a229d7ed8865'
+        name: 'Proxmox VE: node {#NODE} high memory utilization'
+        expression: '{$ZT_VIRT_PROXMOX_VE.HOST.STATUS}=1 and {$ZT_VIRT_PROXMOX_VE.CHANNEL.NATIVE}=1 and (avg(/zt-virt-proxmox-ve/proxmox.ve.node.memory.used[{#NODE}],5m)/last(/zt-virt-proxmox-ve/proxmox.ve.node.memory.total[{#NODE}])*100>{$ZT_VIRT_PROXMOX_VE.MEMORY.HIGH})'
+        priority: 'WARNING'
+        description: 'Media de memoria do no acima do limite configurado.'
+        tags:
+        - tag: 'component'
+          value: 'virt'
+        - tag: 'class'
+          value: 'virtualization'
+        - tag: 'source'
+          value: 'native+otex'
+        - tag: 'otex.contract'
+          value: 'proxmox_ve.inventory.v1.0.0'
+        dependencies:
+        - name: 'Proxmox VE: API unavailable'
+          expression: 'nodata(/zt-virt-proxmox-ve/proxmox.ve.version,5m)=1'
+      tags:
+      - tag: 'component'
+        value: 'virt'
+      - tag: 'class'
+        value: 'virtualization'
+      - tag: 'source'
+        value: 'native+otex'
+      - tag: 'otex.contract'
+        value: 'proxmox_ve.inventory.v1.0.0'
+    - uuid: '4b7d8f2207ec488ca9e66d30f05916d6'
+      name: 'Disk discovery'
+      type: 'HTTP_AGENT'
+      key: 'proxmox.ve.disk.discovery'
+      url: '{$ZT_VIRT_PROXMOX_VE.SCHEME}://{$ZT_VIRT_PROXMOX_VE.HOST}:{$ZT_VIRT_PROXMOX_VE.PORT}/api2/json/nodes/{$ZT_VIRT_PROXMOX_VE.DISK.NODE}/disks/list'
+      request_method: 'GET'
+      headers:
+      - 'Authorization: PVEAPIToken={$ZT_VIRT_PROXMOX_VE.TOKEN}'
+      - 'Accept: application/json'
+      timeout: '{$ZT_VIRT_PROXMOX_VE.TIMEOUT}'
+      delay: '{$ZT_VIRT_PROXMOX_VE.LLD.DELAY}'
+      verify_peer: false
+      verify_host: false
+      filter:
+        evaltype: 'AND'
+        conditions:
+        - macro: '{#DEV}'
+          value: '{$ZT_VIRT_PROXMOX_VE.DISK.FILTER.NAME.MATCHES}'
+        - macro: '{#DEV}'
+          value: '{$ZT_VIRT_PROXMOX_VE.DISK.FILTER.NAME.NOT_MATCHES}'
+          operator: 'NOT_MATCHES_REGEX'
+      preprocessing:
+      - type: 'JSONPATH'
+        parameters:
+        - '$.data'
+      description: 'Descoberta de discos no no definido por DISK.NODE.'
+      item_prototypes:
+      - uuid: '7b12d08312ec4b728d5a49e2e8331c74'
+        name: 'Disk {#DEV}: size'
+        type: 'HTTP_AGENT'
+        key: 'proxmox.ve.disk.size[{#DEV}]'
+        url: '{$ZT_VIRT_PROXMOX_VE.SCHEME}://{$ZT_VIRT_PROXMOX_VE.HOST}:{$ZT_VIRT_PROXMOX_VE.PORT}/api2/json/nodes/{$ZT_VIRT_PROXMOX_VE.DISK.NODE}/disks/list'
+        request_method: 'GET'
+        headers:
+        - 'Authorization: PVEAPIToken={$ZT_VIRT_PROXMOX_VE.TOKEN}'
+        - 'Accept: application/json'
+        timeout: '{$ZT_VIRT_PROXMOX_VE.TIMEOUT}'
+        verify_peer: false
+        verify_host: false
+        history: '7d'
+        value_type: 'UNSIGNED'
+        description: 'Tamanho do disco informado pelo no.'
+        units: 'B'
+        preprocessing:
+        - type: 'JSONPATH'
+          parameters:
+          - '$.data[?(@.dev==''{#DEV}'')].size'
+        tags:
+        - tag: 'component'
+          value: 'virt'
+        - tag: 'class'
+          value: 'virtualization'
+        - tag: 'source'
+          value: 'native+otex'
+        - tag: 'otex.contract'
+          value: 'proxmox_ve.inventory.v1.0.0'
+      - uuid: '93a16b9ec09b4d58a5b51ec3351a2546'
+        name: 'Disk {#DEV}: health'
+        type: 'HTTP_AGENT'
+        key: 'proxmox.ve.disk.health[{#DEV}]'
+        url: '{$ZT_VIRT_PROXMOX_VE.SCHEME}://{$ZT_VIRT_PROXMOX_VE.HOST}:{$ZT_VIRT_PROXMOX_VE.PORT}/api2/json/nodes/{$ZT_VIRT_PROXMOX_VE.DISK.NODE}/disks/list'
+        request_method: 'GET'
+        headers:
+        - 'Authorization: PVEAPIToken={$ZT_VIRT_PROXMOX_VE.TOKEN}'
+        - 'Accept: application/json'
+        timeout: '{$ZT_VIRT_PROXMOX_VE.TIMEOUT}'
+        verify_peer: false
+        verify_host: false
+        history: '7d'
+        value_type: 'CHAR'
+        description: 'Saude do disco informada pelo no.'
+        preprocessing:
+        - type: 'JSONPATH'
+          parameters:
+          - '$.data[?(@.dev==''{#DEV}'')].health'
+        tags:
+        - tag: 'component'
+          value: 'virt'
+        - tag: 'class'
+          value: 'virtualization'
+        - tag: 'source'
+          value: 'native+otex'
+        - tag: 'otex.contract'
+          value: 'proxmox_ve.inventory.v1.0.0'
+      trigger_prototypes:
+      - uuid: '74e0874ba65a43b6b1425f03ef45dd50'
+        name: 'Proxmox VE: disk {#DEV} health is not OK'
+        expression: '{$ZT_VIRT_PROXMOX_VE.HOST.STATUS}=1 and {$ZT_VIRT_PROXMOX_VE.CHANNEL.NATIVE}=1 and last(/zt-virt-proxmox-ve/proxmox.ve.disk.health[{#DEV}])<>''OK'''
+        priority: 'WARNING'
+        description: 'O disco nao informou saude OK.'
+        tags:
+        - tag: 'component'
+          value: 'virt'
+        - tag: 'class'
+          value: 'virtualization'
+        - tag: 'source'
+          value: 'native+otex'
+        - tag: 'otex.contract'
+          value: 'proxmox_ve.inventory.v1.0.0'
+        dependencies:
+        - name: 'Proxmox VE: API unavailable'
+          expression: 'nodata(/zt-virt-proxmox-ve/proxmox.ve.version,5m)=1'
+      tags:
+      - tag: 'component'
+        value: 'virt'
+      - tag: 'class'
+        value: 'virtualization'
+      - tag: 'source'
+        value: 'native+otex'
+      - tag: 'otex.contract'
+        value: 'proxmox_ve.inventory.v1.0.0'
+    - uuid: '5fe6b508917d4dfebfeffcd09c1ecf04'
+      name: 'Network discovery'
+      type: 'HTTP_AGENT'
+      key: 'proxmox.ve.network.discovery'
+      url: '{$ZT_VIRT_PROXMOX_VE.SCHEME}://{$ZT_VIRT_PROXMOX_VE.HOST}:{$ZT_VIRT_PROXMOX_VE.PORT}/api2/json/cluster/resources?type=network'
+      request_method: 'GET'
+      headers:
+      - 'Authorization: PVEAPIToken={$ZT_VIRT_PROXMOX_VE.TOKEN}'
+      - 'Accept: application/json'
+      timeout: '{$ZT_VIRT_PROXMOX_VE.TIMEOUT}'
+      delay: '{$ZT_VIRT_PROXMOX_VE.LLD.DELAY}'
+      verify_peer: false
+      verify_host: false
+      filter:
+        evaltype: 'AND'
+        conditions:
+        - macro: '{#IFACE}'
+          value: '{$ZT_VIRT_PROXMOX_VE.NETWORK.FILTER.NAME.MATCHES}'
+        - macro: '{#IFACE}'
+          value: '{$ZT_VIRT_PROXMOX_VE.NETWORK.FILTER.NAME.NOT_MATCHES}'
+          operator: 'NOT_MATCHES_REGEX'
+      preprocessing:
+      - type: 'JSONPATH'
+        parameters:
+        - '$.data'
+      description: 'Descoberta de redes via cluster/resources.'
+      item_prototypes:
+      - uuid: 'fe0f56fda72c41e1b2d88dd85d62d4ea'
+        name: 'Network {#IFACE} on {#NODE}: address'
+        type: 'HTTP_AGENT'
+        key: 'proxmox.ve.network.address[{#NODE},{#IFACE}]'
+        url: '{$ZT_VIRT_PROXMOX_VE.SCHEME}://{$ZT_VIRT_PROXMOX_VE.HOST}:{$ZT_VIRT_PROXMOX_VE.PORT}/api2/json/cluster/resources?type=network'
+        request_method: 'GET'
+        headers:
+        - 'Authorization: PVEAPIToken={$ZT_VIRT_PROXMOX_VE.TOKEN}'
+        - 'Accept: application/json'
+        timeout: '{$ZT_VIRT_PROXMOX_VE.TIMEOUT}'
+        verify_peer: false
+        verify_host: false
+        history: '7d'
+        value_type: 'CHAR'
+        description: 'Endereco da interface de rede.'
+        preprocessing:
+        - type: 'JSONPATH'
+          parameters:
+          - '$.data[?(@.iface==''{#IFACE}'')].cidr'
+        tags:
+        - tag: 'component'
+          value: 'virt'
+        - tag: 'class'
+          value: 'virtualization'
+        - tag: 'source'
+          value: 'native+otex'
+        - tag: 'otex.contract'
+          value: 'proxmox_ve.inventory.v1.0.0'
+      - uuid: '6940757538c549ad9f195bdda38d2109'
+        name: 'Network {#IFACE} on {#NODE}: active'
+        type: 'HTTP_AGENT'
+        key: 'proxmox.ve.network.active[{#NODE},{#IFACE}]'
+        url: '{$ZT_VIRT_PROXMOX_VE.SCHEME}://{$ZT_VIRT_PROXMOX_VE.HOST}:{$ZT_VIRT_PROXMOX_VE.PORT}/api2/json/cluster/resources?type=network'
+        request_method: 'GET'
+        headers:
+        - 'Authorization: PVEAPIToken={$ZT_VIRT_PROXMOX_VE.TOKEN}'
+        - 'Accept: application/json'
+        timeout: '{$ZT_VIRT_PROXMOX_VE.TIMEOUT}'
+        verify_peer: false
+        verify_host: false
+        history: '7d'
+        value_type: 'UNSIGNED'
+        description: 'Indicador de interface ativa.'
+        preprocessing:
+        - type: 'JSONPATH'
+          parameters:
+          - '$.data[?(@.iface==''{#IFACE}'')].active'
+        tags:
+        - tag: 'component'
+          value: 'virt'
+        - tag: 'class'
+          value: 'virtualization'
+        - tag: 'source'
+          value: 'native+otex'
+        - tag: 'otex.contract'
+          value: 'proxmox_ve.inventory.v1.0.0'
+      trigger_prototypes:
+      - uuid: '48d2604baa064e94abb019dc7f70e125'
+        name: 'Proxmox VE: network {#IFACE} on {#NODE} inactive'
+        expression: '{$ZT_VIRT_PROXMOX_VE.HOST.STATUS}=1 and {$ZT_VIRT_PROXMOX_VE.CHANNEL.NATIVE}=1 and last(/zt-virt-proxmox-ve/proxmox.ve.network.active[{#NODE},{#IFACE}])=0'
+        priority: 'WARNING'
+        description: 'A interface de rede nao esta ativa.'
+        tags:
+        - tag: 'component'
+          value: 'virt'
+        - tag: 'class'
+          value: 'virtualization'
+        - tag: 'source'
+          value: 'native+otex'
+        - tag: 'otex.contract'
+          value: 'proxmox_ve.inventory.v1.0.0'
+        dependencies:
+        - name: 'Proxmox VE: API unavailable'
+          expression: 'nodata(/zt-virt-proxmox-ve/proxmox.ve.version,5m)=1'
+      tags:
+      - tag: 'component'
+        value: 'virt'
+      - tag: 'class'
+        value: 'virtualization'
+      - tag: 'source'
+        value: 'native+otex'
+      - tag: 'otex.contract'
+        value: 'proxmox_ve.inventory.v1.0.0'
+    - uuid: '5aa44ff6b2934c0cb4005e26480218e8'
+      name: 'Task discovery'
+      type: 'HTTP_AGENT'
+      key: 'proxmox.ve.task.discovery'
+      url: '{$ZT_VIRT_PROXMOX_VE.SCHEME}://{$ZT_VIRT_PROXMOX_VE.HOST}:{$ZT_VIRT_PROXMOX_VE.PORT}/api2/json/cluster/tasks'
+      request_method: 'GET'
+      headers:
+      - 'Authorization: PVEAPIToken={$ZT_VIRT_PROXMOX_VE.TOKEN}'
+      - 'Accept: application/json'
+      timeout: '{$ZT_VIRT_PROXMOX_VE.TIMEOUT}'
+      delay: '{$ZT_VIRT_PROXMOX_VE.LLD.DELAY}'
+      verify_peer: false
+      verify_host: false
+      filter:
+        evaltype: 'AND'
+        conditions:
+        - macro: '{#TYPE}'
+          value: '{$ZT_VIRT_PROXMOX_VE.TASK.FILTER.NAME.MATCHES}'
+        - macro: '{#TYPE}'
+          value: '{$ZT_VIRT_PROXMOX_VE.TASK.FILTER.NAME.NOT_MATCHES}'
+          operator: 'NOT_MATCHES_REGEX'
+      preprocessing:
+      - type: 'JSONPATH'
+        parameters:
+        - '$.data'
+      description: 'Descoberta de tarefas recentes via cluster/tasks.'
+      item_prototypes:
+      - uuid: '5216c9b585794e5d812891691c8bbbf5'
+        name: 'Task {#TYPE}: status'
+        type: 'HTTP_AGENT'
+        key: 'proxmox.ve.task.status[{#UPID}]'
+        url: '{$ZT_VIRT_PROXMOX_VE.SCHEME}://{$ZT_VIRT_PROXMOX_VE.HOST}:{$ZT_VIRT_PROXMOX_VE.PORT}/api2/json/nodes/{#NODE}/tasks/{#UPID}/status'
+        request_method: 'GET'
+        headers:
+        - 'Authorization: PVEAPIToken={$ZT_VIRT_PROXMOX_VE.TOKEN}'
+        - 'Accept: application/json'
+        timeout: '{$ZT_VIRT_PROXMOX_VE.TIMEOUT}'
+        verify_peer: false
+        verify_host: false
+        history: '7d'
+        value_type: 'UNSIGNED'
+        description: 'Estado da tarefa. Valor 1 indica tarefa encerrada.'
+        preprocessing:
+        - type: 'JSONPATH'
+          parameters:
+          - '$.data.status'
+        tags:
+        - tag: 'component'
+          value: 'virt'
+        - tag: 'class'
+          value: 'virtualization'
+        - tag: 'source'
+          value: 'native+otex'
+        - tag: 'otex.contract'
+          value: 'proxmox_ve.inventory.v1.0.0'
+      - uuid: 'a0f730988b064754a967f8e5f02fd43b'
+        name: 'Task {#TYPE}: exit status'
+        type: 'HTTP_AGENT'
+        key: 'proxmox.ve.task.exitstatus[{#UPID}]'
+        url: '{$ZT_VIRT_PROXMOX_VE.SCHEME}://{$ZT_VIRT_PROXMOX_VE.HOST}:{$ZT_VIRT_PROXMOX_VE.PORT}/api2/json/nodes/{#NODE}/tasks/{#UPID}/status'
+        request_method: 'GET'
+        headers:
+        - 'Authorization: PVEAPIToken={$ZT_VIRT_PROXMOX_VE.TOKEN}'
+        - 'Accept: application/json'
+        timeout: '{$ZT_VIRT_PROXMOX_VE.TIMEOUT}'
+        verify_peer: false
+        verify_host: false
+        history: '7d'
+        value_type: 'CHAR'
+        description: 'Resultado da tarefa. Valor OK indica sucesso.'
+        preprocessing:
+        - type: 'JSONPATH'
+          parameters:
+          - '$.data.exitstatus'
+        tags:
+        - tag: 'component'
+          value: 'virt'
+        - tag: 'class'
+          value: 'virtualization'
+        - tag: 'source'
+          value: 'native+otex'
+        - tag: 'otex.contract'
+          value: 'proxmox_ve.inventory.v1.0.0'
+      trigger_prototypes:
+      - uuid: 'bc618cea25bc4ec68473bc615b1ed42f'
+        name: 'Proxmox VE: task {#UPID} failed'
+        expression: '{$ZT_VIRT_PROXMOX_VE.HOST.STATUS}=1 and {$ZT_VIRT_PROXMOX_VE.CHANNEL.NATIVE}=1 and (avg(/zt-virt-proxmox-ve/proxmox.ve.task.status[{#UPID}],5m)=1 and last(/zt-virt-proxmox-ve/proxmox.ve.task.exitstatus[{#UPID}])<>''OK'')'
+        priority: 'WARNING'
+        description: 'A tarefa foi encerrada com erro.'
+        tags:
+        - tag: 'component'
+          value: 'virt'
+        - tag: 'class'
+          value: 'virtualization'
+        - tag: 'source'
+          value: 'native+otex'
+        - tag: 'otex.contract'
+          value: 'proxmox_ve.inventory.v1.0.0'
+        dependencies:
+        - name: 'Proxmox VE: API unavailable'
+          expression: 'nodata(/zt-virt-proxmox-ve/proxmox.ve.version,5m)=1'
+      tags:
+      - tag: 'component'
+        value: 'virt'
+      - tag: 'class'
+        value: 'virtualization'
+      - tag: 'source'
+        value: 'native+otex'
+      - tag: 'otex.contract'
+        value: 'proxmox_ve.inventory.v1.0.0'
+    - uuid: 'f1eec732bb304d7fb967cb891dc5f2d5'
+      name: 'Backup job discovery'
+      type: 'HTTP_AGENT'
+      key: 'proxmox.ve.backup.discovery'
+      url: '{$ZT_VIRT_PROXMOX_VE.SCHEME}://{$ZT_VIRT_PROXMOX_VE.HOST}:{$ZT_VIRT_PROXMOX_VE.PORT}/api2/json/cluster/backups'
+      request_method: 'GET'
+      headers:
+      - 'Authorization: PVEAPIToken={$ZT_VIRT_PROXMOX_VE.TOKEN}'
+      - 'Accept: application/json'
+      timeout: '{$ZT_VIRT_PROXMOX_VE.TIMEOUT}'
+      delay: '{$ZT_VIRT_PROXMOX_VE.LLD.DELAY}'
+      verify_peer: false
+      verify_host: false
+      filter:
+        evaltype: 'AND'
+        conditions:
+        - macro: '{#ID}'
+          value: '{$ZT_VIRT_PROXMOX_VE.BACKUP.FILTER.NAME.MATCHES}'
+        - macro: '{#ID}'
+          value: '{$ZT_VIRT_PROXMOX_VE.BACKUP.FILTER.NAME.NOT_MATCHES}'
+          operator: 'NOT_MATCHES_REGEX'
+      preprocessing:
+      - type: 'JSONPATH'
+        parameters:
+        - '$.data'
+      description: 'Descoberta de jobs de backup via cluster/backups.'
+      item_prototypes:
+      - uuid: '272c0b8e49724f0d9f7b153c7d66f1f5'
+        name: 'Backup job {#ID}: enabled'
+        type: 'HTTP_AGENT'
+        key: 'proxmox.ve.backup.enabled[{#ID}]'
+        url: '{$ZT_VIRT_PROXMOX_VE.SCHEME}://{$ZT_VIRT_PROXMOX_VE.HOST}:{$ZT_VIRT_PROXMOX_VE.PORT}/api2/json/cluster/backups'
+        request_method: 'GET'
+        headers:
+        - 'Authorization: PVEAPIToken={$ZT_VIRT_PROXMOX_VE.TOKEN}'
+        - 'Accept: application/json'
+        timeout: '{$ZT_VIRT_PROXMOX_VE.TIMEOUT}'
+        verify_peer: false
+        verify_host: false
+        history: '7d'
+        value_type: 'UNSIGNED'
+        description: 'Indicador de job de backup habilitado.'
+        preprocessing:
+        - type: 'JSONPATH'
+          parameters:
+          - '$.data[?(@.id==''{#ID}'')].enabled'
+        tags:
+        - tag: 'component'
+          value: 'virt'
+        - tag: 'class'
+          value: 'virtualization'
+        - tag: 'source'
+          value: 'native+otex'
+        - tag: 'otex.contract'
+          value: 'proxmox_ve.inventory.v1.0.0'
+      - uuid: '14c5c8763ef84fe7bacc691eb8102118'
+        name: 'Backup job {#ID}: next run'
+        type: 'HTTP_AGENT'
+        key: 'proxmox.ve.backup.next.run[{#ID}]'
+        url: '{$ZT_VIRT_PROXMOX_VE.SCHEME}://{$ZT_VIRT_PROXMOX_VE.HOST}:{$ZT_VIRT_PROXMOX_VE.PORT}/api2/json/cluster/backups'
+        request_method: 'GET'
+        headers:
+        - 'Authorization: PVEAPIToken={$ZT_VIRT_PROXMOX_VE.TOKEN}'
+        - 'Accept: application/json'
+        timeout: '{$ZT_VIRT_PROXMOX_VE.TIMEOUT}'
+        verify_peer: false
+        verify_host: false
+        history: '7d'
+        value_type: 'UNSIGNED'
+        description: 'Timestamp da proxima execucao do job.'
+        units: 'uptime'
+        preprocessing:
+        - type: 'JSONPATH'
+          parameters:
+          - '$.data[?(@.id==''{#ID}'')][''next-run'']'
+        tags:
+        - tag: 'component'
+          value: 'virt'
+        - tag: 'class'
+          value: 'virtualization'
+        - tag: 'source'
+          value: 'native+otex'
+        - tag: 'otex.contract'
+          value: 'proxmox_ve.inventory.v1.0.0'
+      - uuid: '68257be45a444d179643ebf58ade22dc'
+        name: 'Backup job {#ID}: most recent backup'
+        type: 'HTTP_AGENT'
+        key: 'proxmox.ve.backup.recent[{#ID}]'
+        url: '{$ZT_VIRT_PROXMOX_VE.SCHEME}://{$ZT_VIRT_PROXMOX_VE.HOST}:{$ZT_VIRT_PROXMOX_VE.PORT}/api2/json/nodes/{$ZT_VIRT_PROXMOX_VE.BACKUP.NODE}/storage/{$ZT_VIRT_PROXMOX_VE.BACKUP.STORAGE}/content?content=backup'
+        request_method: 'GET'
+        headers:
+        - 'Authorization: PVEAPIToken={$ZT_VIRT_PROXMOX_VE.TOKEN}'
+        - 'Accept: application/json'
+        timeout: '{$ZT_VIRT_PROXMOX_VE.TIMEOUT}'
+        verify_peer: false
+        verify_host: false
+        history: '7d'
+        value_type: 'UNSIGNED'
+        description: 'Timestamp do backup mais recente no storage.'
+        units: 'uptime'
+        preprocessing:
+        - type: 'JSONPATH'
+          parameters:
+          - '$.data[0].ctime'
+        tags:
+        - tag: 'component'
+          value: 'virt'
+        - tag: 'class'
+          value: 'virtualization'
+        - tag: 'source'
+          value: 'native+otex'
+        - tag: 'otex.contract'
+          value: 'proxmox_ve.inventory.v1.0.0'
+      trigger_prototypes:
+      - uuid: '8c43e2eb843c49ecad26520b4c503e8e'
+        name: 'Proxmox VE: backup job {#ID} has no recent backup'
+        expression: '{$ZT_VIRT_PROXMOX_VE.HOST.STATUS}=1 and {$ZT_VIRT_PROXMOX_VE.CHANNEL.NATIVE}=1 and last(/zt-virt-proxmox-ve/proxmox.ve.backup.enabled[{#ID}])=1 and nodata(/zt-virt-proxmox-ve/proxmox.ve.backup.recent[{#ID}],{$ZT_VIRT_PROXMOX_VE.BACKUP.MAX.AGE})=1'
+        priority: 'WARNING'
+        description: 'O job esta habilitado, mas nao ha backup recente no storage configurado.'
+        tags:
+        - tag: 'component'
+          value: 'virt'
+        - tag: 'class'
+          value: 'virtualization'
+        - tag: 'source'
+          value: 'native+otex'
+        - tag: 'otex.contract'
+          value: 'proxmox_ve.inventory.v1.0.0'
+        dependencies:
+        - name: 'Proxmox VE: API unavailable'
+          expression: 'nodata(/zt-virt-proxmox-ve/proxmox.ve.version,5m)=1'
+      tags:
+      - tag: 'component'
+        value: 'virt'
+      - tag: 'class'
+        value: 'virtualization'
+      - tag: 'source'
+        value: 'native+otex'
+      - tag: 'otex.contract'
+        value: 'proxmox_ve.inventory.v1.0.0'
+    - uuid: '658a54e0118447588637b625896f6e9d'
+      name: 'HA resource discovery'
+      type: 'HTTP_AGENT'
+      key: 'proxmox.ve.ha.resource.discovery'
+      url: '{$ZT_VIRT_PROXMOX_VE.SCHEME}://{$ZT_VIRT_PROXMOX_VE.HOST}:{$ZT_VIRT_PROXMOX_VE.PORT}/api2/json/cluster/ha/resources'
+      request_method: 'GET'
+      headers:
+      - 'Authorization: PVEAPIToken={$ZT_VIRT_PROXMOX_VE.TOKEN}'
+      - 'Accept: application/json'
+      timeout: '{$ZT_VIRT_PROXMOX_VE.TIMEOUT}'
+      delay: '{$ZT_VIRT_PROXMOX_VE.LLD.DELAY}'
+      verify_peer: false
+      verify_host: false
+      filter:
+        evaltype: 'AND'
+        conditions:
+        - macro: '{#SID}'
+          value: '{$ZT_VIRT_PROXMOX_VE.HA.FILTER.NAME.MATCHES}'
+        - macro: '{#SID}'
+          value: '{$ZT_VIRT_PROXMOX_VE.HA.FILTER.NAME.NOT_MATCHES}'
+          operator: 'NOT_MATCHES_REGEX'
+      preprocessing:
+      - type: 'JSONPATH'
+        parameters:
+        - '$.data'
+      description: 'Descoberta de recursos de HA via cluster/ha/resources.'
+      item_prototypes:
+      - uuid: '0aeead0e7b584b788cb895d238cdb267'
+        name: 'HA resource {#SID}: state'
+        type: 'HTTP_AGENT'
+        key: 'proxmox.ve.ha.resource.state[{#SID}]'
+        url: '{$ZT_VIRT_PROXMOX_VE.SCHEME}://{$ZT_VIRT_PROXMOX_VE.HOST}:{$ZT_VIRT_PROXMOX_VE.PORT}/api2/json/cluster/ha/resources'
+        request_method: 'GET'
+        headers:
+        - 'Authorization: PVEAPIToken={$ZT_VIRT_PROXMOX_VE.TOKEN}'
+        - 'Accept: application/json'
+        timeout: '{$ZT_VIRT_PROXMOX_VE.TIMEOUT}'
+        verify_peer: false
+        verify_host: false
+        history: '7d'
+        value_type: 'CHAR'
+        description: 'Estado do recurso de HA.'
+        preprocessing:
+        - type: 'JSONPATH'
+          parameters:
+          - '$.data[?(@.sid==''{#SID}'')].state'
+        tags:
+        - tag: 'component'
+          value: 'virt'
+        - tag: 'class'
+          value: 'virtualization'
+        - tag: 'source'
+          value: 'native+otex'
+        - tag: 'otex.contract'
+          value: 'proxmox_ve.inventory.v1.0.0'
+      - uuid: 'df6b271def744812be08c3d911693355'
+        name: 'HA resource {#SID}: status'
+        type: 'HTTP_AGENT'
+        key: 'proxmox.ve.ha.resource.status[{#SID}]'
+        url: '{$ZT_VIRT_PROXMOX_VE.SCHEME}://{$ZT_VIRT_PROXMOX_VE.HOST}:{$ZT_VIRT_PROXMOX_VE.PORT}/api2/json/cluster/ha/resources'
+        request_method: 'GET'
+        headers:
+        - 'Authorization: PVEAPIToken={$ZT_VIRT_PROXMOX_VE.TOKEN}'
+        - 'Accept: application/json'
+        timeout: '{$ZT_VIRT_PROXMOX_VE.TIMEOUT}'
+        verify_peer: false
+        verify_host: false
+        history: '7d'
+        value_type: 'CHAR'
+        description: 'Status do recurso de HA.'
+        preprocessing:
+        - type: 'JSONPATH'
+          parameters:
+          - '$.data[?(@.sid==''{#SID}'')].status'
+        tags:
+        - tag: 'component'
+          value: 'virt'
+        - tag: 'class'
+          value: 'virtualization'
+        - tag: 'source'
+          value: 'native+otex'
+        - tag: 'otex.contract'
+          value: 'proxmox_ve.inventory.v1.0.0'
+      trigger_prototypes:
+      - uuid: 'ac040b0e24784e70bf73173cf55e4f51'
+        name: 'Proxmox VE: HA resource {#SID} not started'
+        expression: '{$ZT_VIRT_PROXMOX_VE.HOST.STATUS}=1 and {$ZT_VIRT_PROXMOX_VE.CHANNEL.NATIVE}=1 and last(/zt-virt-proxmox-ve/proxmox.ve.ha.resource.state[{#SID}])<>''started'''
+        priority: 'WARNING'
+        description: 'O recurso de HA nao esta no estado started.'
+        tags:
+        - tag: 'component'
+          value: 'virt'
+        - tag: 'class'
+          value: 'virtualization'
+        - tag: 'source'
+          value: 'native+otex'
+        - tag: 'otex.contract'
+          value: 'proxmox_ve.inventory.v1.0.0'
+        dependencies:
+        - name: 'Proxmox VE: API unavailable'
+          expression: 'nodata(/zt-virt-proxmox-ve/proxmox.ve.version,5m)=1'
+      tags:
+      - tag: 'component'
+        value: 'virt'
+      - tag: 'class'
+        value: 'virtualization'
+      - tag: 'source'
+        value: 'native+otex'
+      - tag: 'otex.contract'
+        value: 'proxmox_ve.inventory.v1.0.0'
+    - uuid: 'bc1e76f6b79148c09363b98e052838eb'
+      name: 'Firewall rule discovery'
+      type: 'HTTP_AGENT'
+      key: 'proxmox.ve.firewall.rule.discovery'
+      url: '{$ZT_VIRT_PROXMOX_VE.SCHEME}://{$ZT_VIRT_PROXMOX_VE.HOST}:{$ZT_VIRT_PROXMOX_VE.PORT}/api2/json/cluster/firewall/rules'
+      request_method: 'GET'
+      headers:
+      - 'Authorization: PVEAPIToken={$ZT_VIRT_PROXMOX_VE.TOKEN}'
+      - 'Accept: application/json'
+      timeout: '{$ZT_VIRT_PROXMOX_VE.TIMEOUT}'
+      delay: '{$ZT_VIRT_PROXMOX_VE.LLD.DELAY}'
+      verify_peer: false
+      verify_host: false
+      filter:
+        evaltype: 'AND'
+        conditions:
+        - macro: '{#ACTION}'
+          value: '{$ZT_VIRT_PROXMOX_VE.FIREWALL.FILTER.NAME.MATCHES}'
+        - macro: '{#ACTION}'
+          value: '{$ZT_VIRT_PROXMOX_VE.FIREWALL.FILTER.NAME.NOT_MATCHES}'
+          operator: 'NOT_MATCHES_REGEX'
+      preprocessing:
+      - type: 'JSONPATH'
+        parameters:
+        - '$.data'
+      description: 'Descoberta de regras de firewall via cluster/firewall/rules.'
+      item_prototypes:
+      - uuid: '15fd7d8f2b934bd69bdb7ad6e227f7a5'
+        name: 'Firewall rule {#POS}: action'
+        type: 'HTTP_AGENT'
+        key: 'proxmox.ve.firewall.rule.action[{#POS}]'
+        url: '{$ZT_VIRT_PROXMOX_VE.SCHEME}://{$ZT_VIRT_PROXMOX_VE.HOST}:{$ZT_VIRT_PROXMOX_VE.PORT}/api2/json/cluster/firewall/rules'
+        request_method: 'GET'
+        headers:
+        - 'Authorization: PVEAPIToken={$ZT_VIRT_PROXMOX_VE.TOKEN}'
+        - 'Accept: application/json'
+        timeout: '{$ZT_VIRT_PROXMOX_VE.TIMEOUT}'
+        verify_peer: false
+        verify_host: false
+        history: '7d'
+        value_type: 'CHAR'
+        description: 'Acao da regra de firewall.'
+        preprocessing:
+        - type: 'JSONPATH'
+          parameters:
+          - '$.data[?(@.pos=={#POS})].action'
+        tags:
+        - tag: 'component'
+          value: 'virt'
+        - tag: 'class'
+          value: 'virtualization'
+        - tag: 'source'
+          value: 'native+otex'
+        - tag: 'otex.contract'
+          value: 'proxmox_ve.inventory.v1.0.0'
+      - uuid: 'f51614565da04790b3a57610fd12b71b'
+        name: 'Firewall rule {#POS}: enabled'
+        type: 'HTTP_AGENT'
+        key: 'proxmox.ve.firewall.rule.enable[{#POS}]'
+        url: '{$ZT_VIRT_PROXMOX_VE.SCHEME}://{$ZT_VIRT_PROXMOX_VE.HOST}:{$ZT_VIRT_PROXMOX_VE.PORT}/api2/json/cluster/firewall/rules'
+        request_method: 'GET'
+        headers:
+        - 'Authorization: PVEAPIToken={$ZT_VIRT_PROXMOX_VE.TOKEN}'
+        - 'Accept: application/json'
+        timeout: '{$ZT_VIRT_PROXMOX_VE.TIMEOUT}'
+        verify_peer: false
+        verify_host: false
+        history: '7d'
+        value_type: 'UNSIGNED'
+        description: 'Indicador de regra habilitada.'
+        preprocessing:
+        - type: 'JSONPATH'
+          parameters:
+          - '$.data[?(@.pos=={#POS})].enable'
+        tags:
+        - tag: 'component'
+          value: 'virt'
+        - tag: 'class'
+          value: 'virtualization'
+        - tag: 'source'
+          value: 'native+otex'
+        - tag: 'otex.contract'
+          value: 'proxmox_ve.inventory.v1.0.0'
+      trigger_prototypes:
+      - uuid: 'edfb0a93e67e40109c959da81eb15282'
+        name: 'Proxmox VE: firewall rule {#POS} disabled'
+        expression: '{$ZT_VIRT_PROXMOX_VE.HOST.STATUS}=1 and {$ZT_VIRT_PROXMOX_VE.CHANNEL.NATIVE}=1 and last(/zt-virt-proxmox-ve/proxmox.ve.firewall.rule.enable[{#POS}])=0'
+        priority: 'WARNING'
+        description: 'A regra de firewall existe, mas esta desabilitada.'
+        tags:
+        - tag: 'component'
+          value: 'virt'
+        - tag: 'class'
+          value: 'virtualization'
+        - tag: 'source'
+          value: 'native+otex'
+        - tag: 'otex.contract'
+          value: 'proxmox_ve.inventory.v1.0.0'
+        dependencies:
+        - name: 'Proxmox VE: API unavailable'
+          expression: 'nodata(/zt-virt-proxmox-ve/proxmox.ve.version,5m)=1'
+      tags:
+      - tag: 'component'
+        value: 'virt'
+      - tag: 'class'
+        value: 'virtualization'
+      - tag: 'source'
+        value: 'native+otex'
+      - tag: 'otex.contract'
+        value: 'proxmox_ve.inventory.v1.0.0'
+    triggers:
+    - uuid: 'bf982afdbe714093856b3d7c9debb139'
+      name: 'Proxmox VE: API unavailable'
+      expression: 'nodata(/zt-virt-proxmox-ve/proxmox.ve.version,5m)=1'
+      priority: 'HIGH'
+      description: 'A API do Proxmox VE nao respondeu nos ultimos 5 minutos.'
+      tags:
+      - tag: 'component'
+        value: 'virt'
+      - tag: 'class'
+        value: 'virtualization'
+      - tag: 'source'
+        value: 'native+otex'
+      - tag: 'otex.contract'
+        value: 'proxmox_ve.inventory.v1.0.0'
+    - uuid: 'd4466fecb3dd4ec49af6face01c10a42'
+      name: 'Proxmox VE: cluster quorum lost'
+      expression: '{$ZT_VIRT_PROXMOX_VE.HOST.STATUS}=1 and {$ZT_VIRT_PROXMOX_VE.CHANNEL.NATIVE}=1 and last(/zt-virt-proxmox-ve/proxmox.ve.cluster.quorum)=0'
+      priority: 'HIGH'
+      description: 'O cluster perdeu o quorum.'
+      tags:
+      - tag: 'component'
+        value: 'virt'
+      - tag: 'class'
+        value: 'virtualization'
+      - tag: 'source'
+        value: 'native+otex'
+      - tag: 'otex.contract'
+        value: 'proxmox_ve.inventory.v1.0.0'
+      dependencies:
+      - name: 'Proxmox VE: API unavailable'
+        expression: 'nodata(/zt-virt-proxmox-ve/proxmox.ve.version,5m)=1'
+    - uuid: '7e52a9d7494d4fcca28d2f857252916f'
+      name: 'Proxmox VE: high CPU utilization'
+      expression: '{$ZT_VIRT_PROXMOX_VE.HOST.STATUS}=1 and {$ZT_VIRT_PROXMOX_VE.CHANNEL.NATIVE}=1 and avg(/zt-virt-proxmox-ve/proxmox.ve.cluster.cpu,5m)>{$ZT_VIRT_PROXMOX_VE.CPU.HIGH}'
+      priority: 'WARNING'
+      description: 'Media de uso de CPU dos nos acima do limite configurado.'
+      tags:
+      - tag: 'component'
+        value: 'virt'
+      - tag: 'class'
+        value: 'virtualization'
+      - tag: 'source'
+        value: 'native+otex'
+      - tag: 'otex.contract'
+        value: 'proxmox_ve.inventory.v1.0.0'
+      dependencies:
+      - name: 'Proxmox VE: API unavailable'
+        expression: 'nodata(/zt-virt-proxmox-ve/proxmox.ve.version,5m)=1'
+    - uuid: '45c76642174248bbb386e2c2188efb9f'
+      name: 'Proxmox VE: high memory utilization'
+      expression: '{$ZT_VIRT_PROXMOX_VE.HOST.STATUS}=1 and {$ZT_VIRT_PROXMOX_VE.CHANNEL.NATIVE}=1 and avg(/zt-virt-proxmox-ve/proxmox.ve.cluster.memory.util,5m)>{$ZT_VIRT_PROXMOX_VE.MEMORY.HIGH}'
+      priority: 'WARNING'
+      description: 'Media de uso de memoria dos nos acima do limite configurado.'
+      tags:
+      - tag: 'component'
+        value: 'virt'
+      - tag: 'class'
+        value: 'virtualization'
+      - tag: 'source'
+        value: 'native+otex'
+      - tag: 'otex.contract'
+        value: 'proxmox_ve.inventory.v1.0.0'
+      dependencies:
+      - name: 'Proxmox VE: API unavailable'
+        expression: 'nodata(/zt-virt-proxmox-ve/proxmox.ve.version,5m)=1'
+    - uuid: '227bfdd707554f19ab15387edffae508'
+      name: 'Proxmox VE: storage almost full'
+      expression: '{$ZT_VIRT_PROXMOX_VE.HOST.STATUS}=1 and {$ZT_VIRT_PROXMOX_VE.CHANNEL.NATIVE}=1 and (avg(/zt-virt-proxmox-ve/proxmox.ve.storage.used,5m)/last(/zt-virt-proxmox-ve/proxmox.ve.storage.total)*100>{$ZT_VIRT_PROXMOX_VE.STORAGE.HIGH})'
+      priority: 'HIGH'
+      description: 'Espaco usado agregado dos storages acima do limite configurado.'
+      tags:
+      - tag: 'component'
+        value: 'virt'
+      - tag: 'class'
+        value: 'virtualization'
+      - tag: 'source'
+        value: 'native+otex'
+      - tag: 'otex.contract'
+        value: 'proxmox_ve.inventory.v1.0.0'
+      dependencies:
+      - name: 'Proxmox VE: API unavailable'
+        expression: 'nodata(/zt-virt-proxmox-ve/proxmox.ve.version,5m)=1'
+    - uuid: '9363f85da4be477c92ce5cbad853bd0f'
+      name: 'Proxmox VE: task failed recently'
+      expression: '{$ZT_VIRT_PROXMOX_VE.HOST.STATUS}=1 and {$ZT_VIRT_PROXMOX_VE.CHANNEL.NATIVE}=1 and avg(/zt-virt-proxmox-ve/proxmox.ve.cluster.tasks.failed,{$ZT_VIRT_PROXMOX_VE.TASK.FAILURE.WINDOW})>0'
+      priority: 'WARNING'
+      description: 'Tarefas do cluster falharam na janela configurada.'
+      tags:
+      - tag: 'component'
+        value: 'virt'
+      - tag: 'class'
+        value: 'virtualization'
+      - tag: 'source'
+        value: 'native+otex'
+      - tag: 'otex.contract'
+        value: 'proxmox_ve.inventory.v1.0.0'
+      dependencies:
+      - name: 'Proxmox VE: API unavailable'
+        expression: 'nodata(/zt-virt-proxmox-ve/proxmox.ve.version,5m)=1'
+    - uuid: '126128e1f0d347818ae4cd21cf51373e'
+      name: 'Proxmox VE: no recent backup'
+      expression: '{$ZT_VIRT_PROXMOX_VE.HOST.STATUS}=1 and {$ZT_VIRT_PROXMOX_VE.CHANNEL.NATIVE}=1 and nodata(/zt-virt-proxmox-ve/proxmox.ve.backup.recent.global,{$ZT_VIRT_PROXMOX_VE.BACKUP.MAX.AGE})=1'
+      priority: 'HIGH'
+      description: 'Nenhum backup recente foi encontrado no storage configurado.'
+      tags:
+      - tag: 'component'
+        value: 'virt'
+      - tag: 'class'
+        value: 'virtualization'
+      - tag: 'source'
+        value: 'native+otex'
+      - tag: 'otex.contract'
+        value: 'proxmox_ve.inventory.v1.0.0'
+      dependencies:
+      - name: 'Proxmox VE: API unavailable'
+        expression: 'nodata(/zt-virt-proxmox-ve/proxmox.ve.version,5m)=1'
+    - uuid: 'ecf2523314644e55812471f991a3d97a'
+      name: 'Proxmox VE: HA resources not configured'
+      expression: '{$ZT_VIRT_PROXMOX_VE.HOST.STATUS}=1 and {$ZT_VIRT_PROXMOX_VE.CHANNEL.NATIVE}=1 and last(/zt-virt-proxmox-ve/proxmox.ve.ha.resources.total)=0'
+      priority: 'WARNING'
+      description: 'Nenhum recurso de HA foi encontrado no cluster.'
+      tags:
+      - tag: 'component'
+        value: 'virt'
+      - tag: 'class'
+        value: 'virtualization'
+      - tag: 'source'
+        value: 'native+otex'
+      - tag: 'otex.contract'
+        value: 'proxmox_ve.inventory.v1.0.0'
+      dependencies:
+      - name: 'Proxmox VE: API unavailable'
+        expression: 'nodata(/zt-virt-proxmox-ve/proxmox.ve.version,5m)=1'
+    - uuid: '53088306f8b74e6b8cf330760c854e1b'
+      name: 'Proxmox VE: firewall without rules'
+      expression: '{$ZT_VIRT_PROXMOX_VE.HOST.STATUS}=1 and {$ZT_VIRT_PROXMOX_VE.CHANNEL.NATIVE}=1 and last(/zt-virt-proxmox-ve/proxmox.ve.firewall.rules.count)=0'
+      priority: 'WARNING'
+      description: 'Nenhuma regra de firewall foi encontrada no cluster.'
+      tags:
+      - tag: 'component'
+        value: 'virt'
+      - tag: 'class'
+        value: 'virtualization'
+      - tag: 'source'
+        value: 'native+otex'
+      - tag: 'otex.contract'
+        value: 'proxmox_ve.inventory.v1.0.0'
+      dependencies:
+      - name: 'Proxmox VE: API unavailable'
+        expression: 'nodata(/zt-virt-proxmox-ve/proxmox.ve.version,5m)=1'
+    macros:
+    - macro: '{$ZT_VIRT_PROXMOX_VE.HOST.STATUS}'
+      value: '1'
+      description: 'Habilita os triggers do template. Use 0 para silenciar.'
+    - macro: '{$ZT_VIRT_PROXMOX_VE.HOST}'
+      value: '127.0.0.1'
+      description: 'Host ou IP da API do Proxmox VE.'
+    - macro: '{$ZT_VIRT_PROXMOX_VE.PORT}'
+      value: '8006'
+      description: 'Porta HTTPS da API do Proxmox VE.'
+    - macro: '{$ZT_VIRT_PROXMOX_VE.SCHEME}'
+      value: 'https'
+      description: 'Esquema da URL da API. Use http somente em laboratorio.'
+    - macro: '{$ZT_VIRT_PROXMOX_VE.TOKEN}'
+      value: ''
+      description: 'Token de API no formato usuario@realm!tokenid=segredo. Defina como macro secreta no host.'
+    - macro: '{$ZT_VIRT_PROXMOX_VE.TIMEOUT}'
+      value: '10s'
+      description: 'Timeout de cada item HTTP Agent e de cada LLD.'
+    - macro: '{$ZT_VIRT_PROXMOX_VE.LLD.DELAY}'
+      value: '1h'
+      description: 'Intervalo de execucao das regras de descoberta.'
+    - macro: '{$ZT_VIRT_PROXMOX_VE.CPU.HIGH}'
+      value: '85'
+      description: 'Limite de utilizacao de CPU em percentual.'
+    - macro: '{$ZT_VIRT_PROXMOX_VE.MEMORY.HIGH}'
+      value: '85'
+      description: 'Limite de utilizacao de memoria em percentual.'
+    - macro: '{$ZT_VIRT_PROXMOX_VE.STORAGE.HIGH}'
+      value: '90'
+      description: 'Limite de uso de storage em percentual.'
+    - macro: '{$ZT_VIRT_PROXMOX_VE.DISK.HIGH}'
+      value: '90'
+      description: 'Limite de uso de disco em percentual.'
+    - macro: '{$ZT_VIRT_PROXMOX_VE.BACKUP.MAX.AGE}'
+      value: '48h'
+      description: 'Janela maxima sem backup antes de alertar.'
+    - macro: '{$ZT_VIRT_PROXMOX_VE.TASK.FAILURE.WINDOW}'
+      value: '15m'
+      description: 'Janela de analise de tarefas falhas.'
+    - macro: '{$ZT_VIRT_PROXMOX_VE.VM.EXPECTED.STATUS}'
+      value: 'running'
+      description: 'Estado esperado de VMs e containers.'
+    - macro: '{$ZT_VIRT_PROXMOX_VE.VM.FILTER.TYPE.MATCHES}'
+      value: 'qemu'
+      description: 'Filtra LLD de maquinas virtuais por tipo.'
+    - macro: '{$ZT_VIRT_PROXMOX_VE.VM.FILTER.NAME.MATCHES}'
+      value: '.*'
+      description: 'Inclui maquinas virtuais por nome.'
+    - macro: '{$ZT_VIRT_PROXMOX_VE.VM.FILTER.NAME.NOT_MATCHES}'
+      value: '^$'
+      description: 'Exclui maquinas virtuais por nome.'
+    - macro: '{$ZT_VIRT_PROXMOX_VE.CONTAINER.FILTER.TYPE.MATCHES}'
+      value: 'lxc'
+      description: 'Filtra LLD de containers por tipo.'
+    - macro: '{$ZT_VIRT_PROXMOX_VE.CONTAINER.FILTER.NAME.MATCHES}'
+      value: '.*'
+      description: 'Inclui containers por nome.'
+    - macro: '{$ZT_VIRT_PROXMOX_VE.CONTAINER.FILTER.NAME.NOT_MATCHES}'
+      value: '^$'
+      description: 'Exclui containers por nome.'
+    - macro: '{$ZT_VIRT_PROXMOX_VE.NODE.FILTER.NAME.MATCHES}'
+      value: '.*'
+      description: 'Inclui nos por nome.'
+    - macro: '{$ZT_VIRT_PROXMOX_VE.NODE.FILTER.NAME.NOT_MATCHES}'
+      value: '^$'
+      description: 'Exclui nos por nome.'
+    - macro: '{$ZT_VIRT_PROXMOX_VE.STORAGE.FILTER.NAME.MATCHES}'
+      value: '.*'
+      description: 'Inclui storages por nome.'
+    - macro: '{$ZT_VIRT_PROXMOX_VE.STORAGE.FILTER.NAME.NOT_MATCHES}'
+      value: '^$'
+      description: 'Exclui storages por nome.'
+    - macro: '{$ZT_VIRT_PROXMOX_VE.NETWORK.FILTER.NAME.MATCHES}'
+      value: '.*'
+      description: 'Inclui interfaces de rede por nome.'
+    - macro: '{$ZT_VIRT_PROXMOX_VE.NETWORK.FILTER.NAME.NOT_MATCHES}'
+      value: '^$'
+      description: 'Exclui interfaces de rede por nome.'
+    - macro: '{$ZT_VIRT_PROXMOX_VE.DISK.NODE}'
+      value: 'pve'
+      description: 'No usado pela LLD de discos. Ajuste por host quando necessario.'
+    - macro: '{$ZT_VIRT_PROXMOX_VE.DISK.FILTER.NAME.MATCHES}'
+      value: '.*'
+      description: 'Inclui discos por nome de dispositivo.'
+    - macro: '{$ZT_VIRT_PROXMOX_VE.DISK.FILTER.NAME.NOT_MATCHES}'
+      value: '^$'
+      description: 'Exclui discos por nome de dispositivo.'
+    - macro: '{$ZT_VIRT_PROXMOX_VE.BACKUP.NODE}'
+      value: 'pve'
+      description: 'No usado para consultar o storage de backups.'
+    - macro: '{$ZT_VIRT_PROXMOX_VE.BACKUP.STORAGE}'
+      value: 'backup'
+      description: 'Storage consultado para detectar backups recentes.'
+    - macro: '{$ZT_VIRT_PROXMOX_VE.BACKUP.FILTER.NAME.MATCHES}'
+      value: '.*'
+      description: 'Inclui jobs de backup por id.'
+    - macro: '{$ZT_VIRT_PROXMOX_VE.BACKUP.FILTER.NAME.NOT_MATCHES}'
+      value: '^$'
+      description: 'Exclui jobs de backup por id.'
+    - macro: '{$ZT_VIRT_PROXMOX_VE.TASK.FILTER.NAME.MATCHES}'
+      value: '.*'
+      description: 'Inclui tarefas por tipo.'
+    - macro: '{$ZT_VIRT_PROXMOX_VE.TASK.FILTER.NAME.NOT_MATCHES}'
+      value: '^$'
+      description: 'Exclui tarefas por tipo.'
+    - macro: '{$ZT_VIRT_PROXMOX_VE.HA.FILTER.NAME.MATCHES}'
+      value: '.*'
+      description: 'Inclui recursos de HA por sid.'
+    - macro: '{$ZT_VIRT_PROXMOX_VE.HA.FILTER.NAME.NOT_MATCHES}'
+      value: '^$'
+      description: 'Exclui recursos de HA por sid.'
+    - macro: '{$ZT_VIRT_PROXMOX_VE.FIREWALL.FILTER.NAME.MATCHES}'
+      value: '.*'
+      description: 'Inclui regras de firewall por acao.'
+    - macro: '{$ZT_VIRT_PROXMOX_VE.FIREWALL.FILTER.NAME.NOT_MATCHES}'
+      value: '^$'
+      description: 'Exclui regras de firewall por acao.'
+    - macro: '{$ZT_VIRT_PROXMOX_VE.CHANNEL.NATIVE}'
+      value: '1'
+      description: 'Flag do canal nativo HTTP Agent. Use 0 para desativar os triggers nativos.'
+    - macro: '{$ZT_VIRT_PROXMOX_VE.CHANNEL.OTEX.HTTP}'
+      value: '0'
+      description: 'Flag do canal opcional otex_http. O YAML nao exige esse canal.'
+    - macro: '{$ZT_VIRT_PROXMOX_VE.API.URL}'
+      value: ''
+      description: 'Endpoint HTTP/JSON OTEX opcional. Vazio por padrao.'
+    tags:
+    - tag: 'component'
+      value: 'virt'
+    - tag: 'class'
+      value: 'virtualization'
+    - tag: 'source'
+      value: 'native+otex'
+    - tag: 'otex.contract'
+      value: 'proxmox_ve.inventory.v1.0.0'

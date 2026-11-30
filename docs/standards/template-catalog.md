@@ -17,8 +17,8 @@ Este catálogo é a lista canônica de templates do ZT e de sua correspondência
 | `zt-stg-iscsi` | `ztg-stg/iscsi` | `otex-iscsi` | planejado | `nao definido` |
 | `zt-ct-docker` | `ztg-container/docker` | `otex-docker` | planejado | `nao definido` |
 | `zt-ct-kubernetes` | `ztg-container/kubernetes` | `otex-kubernetes` | planejado | `nao definido` |
-| `zt-virt-proxmox-ve` | `ztg-virt/proxmox` | `otex-proxmox-ve` | planejado | `nao definido` |
-| `zt-backup-proxmox-pbs` | `ztg-backup/proxmox` | `otex-proxmox-pbs` | planejado | `nao definido` |
+| `zt-virt-proxmox-ve` | `ztg-virt/proxmox` | `otex-proxmox-ve` | ativo | `proxmox_ve.inventory.v1.0.0` |
+| `zt-backup-proxmox-pbs` | `ztg-backup/proxmox` | `otex-proxmox-pbs` | ativo | `proxmox_pbs.inventory.v1.0.0` |
 | `zt-sec-zeek` | `ztg-sec/ids` | `otex-zeek` | planejado | `nao definido` |
 | `zt-sec-suricata` | `ztg-sec/ids` | `otex-suricata` | planejado | `nao definido` |
 | `zt-db-pgsql` | `ztg-db/pgsql` | `otex-postgresql` | planejado | `nao definido` |
