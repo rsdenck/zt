@@ -9,6 +9,10 @@ Todas as mudancas relevantes sao documentadas aqui. Formato baseado em Keep a Ch
 - `zt-os-linux` - Template de observabilidade para sistema operacional Linux
 - `zt-virt-proxmox-ve` - Template de observabilidade para Proxmox VE
 - `zt-backup-proxmox-pbs` - Template de observabilidade para Proxmox Backup Server
+- `zt-web-traefik` - Template de observabilidade para Traefik
+- `zt-app-springboot` - Template de observabilidade para Spring Boot
+- `zt-web-nginx` - Template de observabilidade para Nginx
+- `zt-db-postgresql` - Template de observabilidade para PostgreSQL
 
 ### Padronizacao
 - Nomenclatura conforme padrao oficial: `zt-<area>-<servico>`
@@ -22,3 +26,7 @@ Todas as mudancas relevantes sao documentadas aqui. Formato baseado em Keep a Ch
 - `zt-os-linux` <-> `otex-linux`
 - `zt-virt-proxmox-ve` <-> `otex-proxmox-ve`
 - `zt-backup-proxmox-pbs` <-> `otex-proxmox-pbs`
+- `zt-web-traefik` <-> `otex-traefik`
+- `zt-app-springboot` <-> `otex-springboot`
+- `zt-web-nginx` <-> `otex-nginx`
+- `zt-db-postgresql` <-> `otex-postgres`
